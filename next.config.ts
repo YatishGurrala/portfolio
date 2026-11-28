@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
+import { getConfiguredLegacyRedirects } from "./lib/redirects";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return getConfiguredLegacyRedirects();
+  },
 };
 
 export default nextConfig;

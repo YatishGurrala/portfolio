@@ -60,9 +60,15 @@ The application is configured to deploy directly to Vercel via Vercel's Git inte
 - **Connected GitHub repository**: `YatishGurrala/portfolio`
 - **Production branch**: `Main`
 - **Deployment trigger**: Every push to the `Main` branch triggers an automatic build and deployment.
+- **Primary production domain**: `https://yatish.io` (`www.yatish.io` permanently redirects to `https://yatish.io`)
+- **DNS & email management**: Managed at Hostinger (keep Hostinger nameservers and preserve existing MX, SPF, DKIM, DMARC, and verification records).
 - **Canonical URL resolution**:
-  - Vercel's stable production project URL (`NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL`) is automatically used as the canonical URL fallback.
-  - To override this with a custom personal portfolio domain later, configure `NEXT_PUBLIC_SITE_URL` in your Vercel Project Settings under Environment Variables (never set this to `techbckp.com`).
+  - Production sets `NEXT_PUBLIC_SITE_URL=https://yatish.io` (Production environment only; never set this to `techbckp.com`).
+  - Preview deployments and local development are not overridden by the Production-only variable; `NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL` is used as a normalized fallback on Vercel, and local development defaults to `http://localhost:3000`.
+  - Updating `NEXT_PUBLIC_SITE_URL` requires a fresh production build so static metadata, `robots.txt`, and `sitemap.xml` regenerate.
+- **Legacy production redirects**:
+  - Prefer native Vercel Domain redirects in **Settings → Domains** to redirect verified legacy production aliases (such as `yatishg.vercel.app`) to `https://yatish.io`.
+  - A gated, exact-host code fallback (`ENABLE_LEGACY_HOST_REDIRECTS=true`) is available in `next.config.ts` / `lib/redirects.ts` if needed, and explicitly excludes localhost, preview deployment URLs, and branch aliases.
 
 ## 7. How to edit personal information
 
@@ -129,9 +135,12 @@ The contact page is static-hosting friendly. Choose one or more of these options
 
 Do not commit API keys or secrets. Only public URLs should be stored in the repo.
 
-## 13. How to configure a custom domain later
+## 13. Custom domain configuration (`yatish.io`)
 
-On Vercel, simply add your custom domain in the **Domains** section of your project settings. Update `NEXT_PUBLIC_SITE_URL` in your Vercel project environment variables to match your custom domain.
+- Connect `yatish.io` (primary) and `www.yatish.io` (308 permanent redirect → `yatish.io`) in Vercel **Project Settings → Domains**.
+- Configure the exact `A` and `CNAME` records displayed by Vercel in Hostinger DNS while keeping Hostinger nameservers and preserving all email (`MX`, `SPF`, `DKIM`, `DMARC`) and unrelated records.
+- Set `NEXT_PUBLIC_SITE_URL=https://yatish.io` in Vercel **Production** Environment Variables only, then trigger a fresh production deployment.
+- Activate permanent redirects from verified legacy production `.vercel.app` aliases only after `https://yatish.io` is live and verified.
 
 ## 14. How to update SEO images
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { absoluteUrl, siteConfig } from "@/data/site";
+import { siteConfig } from "@/data/site";
+import { buildAbsoluteUrl, normalizeSiteUrl, resolveSiteUrl } from "@/lib/site-url";
 
 interface MetadataOptions {
   title: string;
@@ -18,12 +19,13 @@ export function buildMetadata(
   { title, description, path = "/", image = "/og/default.svg" }: MetadataOptions,
   siteProfile?: SiteProfile
 ): Metadata {
-  const currentSiteConfig = siteProfile || siteConfig;
-  const canonical = absoluteUrl(path); // absoluteUrl handles siteConfig internally using the configured domain
-  const imageUrl = absoluteUrl(image);
+  const siteUrl = normalizeSiteUrl(siteProfile?.siteUrl || resolveSiteUrl());
+  const siteName = siteProfile?.siteName || siteConfig.siteName;
+  const canonical = buildAbsoluteUrl(path, siteUrl);
+  const imageUrl = buildAbsoluteUrl(image, siteUrl);
 
   return {
-    metadataBase: new URL(currentSiteConfig.siteUrl),
+    metadataBase: new URL(siteUrl),
     title,
     description,
     alternates: {
@@ -34,7 +36,7 @@ export function buildMetadata(
       title,
       description,
       url: canonical,
-      siteName: currentSiteConfig.siteName,
+      siteName,
       images: [
         {
           url: imageUrl,

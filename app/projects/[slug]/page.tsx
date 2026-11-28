@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
 import { notFound } from "next/navigation";
 
 import { ShareButtons } from "@/components/case-study/share-buttons";
 import { ButtonLink } from "@/components/ui/button-link";
-import { absoluteUrl } from "@/data/site";
 import { buildMetadata } from "@/lib/metadata";
 import { getContentRepository } from "@/lib/content-repository";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { buildAbsoluteUrl, normalizeSiteUrl } from "@/lib/site-url";
 
 interface ProjectPageProps {
   params: Promise<{
@@ -46,31 +46,40 @@ export async function generateMetadata({ params }: ProjectPageProps) {
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const repository = await getContentRepository();
-  const project = await repository.getProjectBySlug(slug);
+  const [project, siteProfile] = await Promise.all([
+    repository.getProjectBySlug(slug),
+    repository.getSiteProfile(),
+  ]);
 
   if (!project) {
     notFound();
   }
+
+  const siteUrl = normalizeSiteUrl(siteProfile?.siteUrl);
+  const canonicalUrl = buildAbsoluteUrl(project.caseStudyUrl, siteUrl);
 
   const creativeWorkSchema = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: project.title,
     description: project.description,
-    image: absoluteUrl(project.thumbnail),
-    url: absoluteUrl(project.caseStudyUrl),
+    image: buildAbsoluteUrl(project.thumbnail, siteUrl),
+    url: canonicalUrl,
     creator: {
       "@type": "Person",
-      name: "Yatish Gurrala",
+      name: siteProfile?.name || "Yatish Gurrala",
+      url: siteUrl,
     },
     keywords: project.tags.join(", "),
   };
 
   return (
     <>
-      <Script id={`${project.slug}-schema`} type="application/ld+json">
-        {JSON.stringify(creativeWorkSchema)}
-      </Script>
+      <script
+        id={`${project.slug}-schema`}
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(creativeWorkSchema) }}
+      />
       <section className="section-space">
         <div className="page-shell space-y-10">
           <Link href="/projects" className="text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600">
@@ -102,7 +111,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   Discuss a Project
                 </ButtonLink>
               </div>
-              <ShareButtons title={project.title} />
+              <ShareButtons title={project.title} url={canonicalUrl} />
             </div>
             <div className="overflow-hidden rounded-3xl border border-neutral-200/70 bg-neutral-100 dark:border-white/10 dark:bg-neutral-900">
               <Image

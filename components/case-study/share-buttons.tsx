@@ -2,12 +2,12 @@
 
 interface ShareButtonsProps {
   title: string;
+  url: string;
 }
 
-export function ShareButtons({ title }: ShareButtonsProps) {
-  const url = typeof window === "undefined" ? "" : window.location.href;
-
-  const encodedUrl = encodeURIComponent(url);
+export function ShareButtons({ title, url }: ShareButtonsProps) {
+  const canonicalUrl = url.trim();
+  const encodedUrl = encodeURIComponent(canonicalUrl);
   const encodedTitle = encodeURIComponent(title);
   const secondaryStyle = {
     backgroundColor: "var(--button-secondary-bg)",
@@ -16,11 +16,11 @@ export function ShareButtons({ title }: ShareButtonsProps) {
   };
 
   const copyLink = async () => {
-    if (!url) {
+    if (!canonicalUrl) {
       return;
     }
 
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(canonicalUrl);
   };
 
   return (

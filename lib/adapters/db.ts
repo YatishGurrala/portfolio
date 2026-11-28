@@ -5,6 +5,7 @@ import { eq, and } from "drizzle-orm";
 import { IContentRepository } from "../repository-types";
 import { getDatabaseUrls } from "../db/config";
 import * as schema from "../db/schema";
+import { resolveSiteUrl } from "../site-url";
 import { Project, WorkExperience, Service, Article, SocialLink, ContactFormConfig, SkillCategory } from "@/data/types";
 
 // Lazy connection initialization
@@ -321,7 +322,7 @@ export const getSiteProfile = async (): Promise<SiteProfile | null> => {
     siteName: r.siteName,
     title: r.title,
     description: r.description,
-    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || "http://localhost:3000",
+    siteUrl: resolveSiteUrl(),
     discussProjectLabel: r.discussProjectLabel,
     viewWorkLabel: r.viewWorkLabel,
     roleSummary: r.roleSummary,

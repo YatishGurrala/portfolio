@@ -3,8 +3,9 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ProjectCard } from "@/components/projects/project-card";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { absoluteUrl } from "@/data/site";
 import { getContentRepository } from "@/lib/content-repository";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { buildAbsoluteUrl, normalizeSiteUrl } from "@/lib/site-url";
 
 export default async function HomePage() {
   const repository = await getContentRepository();
@@ -18,13 +19,15 @@ export default async function HomePage() {
     return null;
   }
 
+  const siteUrl = normalizeSiteUrl(siteConfig.siteUrl);
+
   const personSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: siteConfig.name,
     jobTitle: siteConfig.title,
-    url: siteConfig.siteUrl,
-    image: absoluteUrl("/images/profile/yatish-gurrala.png"),
+    url: siteUrl,
+    image: buildAbsoluteUrl("/images/profile/yatish-gurrala.png", siteUrl),
     sameAs: socialLinks.map((item) => item.href),
     knowsAbout: skillCategories.flatMap((category) => category.items),
   };
@@ -35,18 +38,22 @@ export default async function HomePage() {
     name: "Techbckp",
     description: "Product studio and software development agency for AI, mobile, web, and MVP delivery.",
     url: socialLinks.find((item) => item.label === "Techbckp")?.href,
-    founder: siteConfig.name,
+    founder: {
+      "@type": "Person",
+      name: siteConfig.name,
+      url: siteUrl,
+    },
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
       />
       <section className="section-space">
         <div className="page-shell">

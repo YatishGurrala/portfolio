@@ -278,23 +278,84 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
   // SECTION 3: Database & Static Parity Tests
   // ==========================================
 
-  const { runtimeUrl } = require("./db/config").getDatabaseUrls();
-  if (!runtimeUrl) {
-    console.log("Skipping Database Parity tests: DATABASE_URL not present.");
-    return;
+  // Protect production Neon: only execute DB integration & mutation tests against an
+  // explicitly isolated test database (TEST_DATABASE_URL + ALLOW_DB_MUTATION_TESTS=true)
+  // verified NOT to match any configured production database URL or host/database.
+  function getDbFingerprint(rawUrl?: string): { url: string; hostDb: string } | null {
+    const trimmed = rawUrl?.trim();
+    if (!trimmed) return null;
+    try {
+      const parsed = new URL(trimmed);
+      return {
+        url: trimmed,
+        hostDb: `${parsed.hostname.toLowerCase()}${parsed.pathname.toLowerCase()}`,
+      };
+    } catch {
+      return { url: trimmed, hostDb: "" };
+    }
   }
 
-  // Define parity helper running in database source environment
+  const isolatedTestDbUrl = process.env.TEST_DATABASE_URL?.trim() || "";
+  const allowDbMutationTests = process.env.ALLOW_DB_MUTATION_TESTS === "true";
+
+  if (isolatedTestDbUrl) {
+    const testFp = getDbFingerprint(isolatedTestDbUrl);
+    const prodFingerprints = [
+      process.env.DATABASE_URL,
+      process.env.POSTGRES_URL,
+      process.env.POSTGRES_URL_NON_POOLING,
+      process.env.DATABASE_URL_UNPOOLED,
+    ]
+      .map(getDbFingerprint)
+      .filter((fp): fp is { url: string; hostDb: string } => fp !== null);
+
+    const pgHost = process.env.PGHOST?.trim().toLowerCase();
+    const pgDatabase = process.env.PGDATABASE?.trim().toLowerCase();
+    const pgHostDb = pgHost && pgDatabase ? `${pgHost}/${pgDatabase}` : "";
+
+    const targetsProductionOrInvalid =
+      !testFp ||
+      !testFp.hostDb ||
+      prodFingerprints.some(
+        (prod) =>
+          prod.url === testFp.url ||
+          (prod.hostDb.length > 0 && prod.hostDb === testFp.hostDb)
+      ) ||
+      (pgHostDb.length > 0 && testFp.hostDb === pgHostDb);
+
+    if (targetsProductionOrInvalid) {
+      throw new Error(
+        "Safety abort: TEST_DATABASE_URL is invalid or targets the same database/host as configured production database variables. Refusing to run DB mutation tests."
+      );
+    }
+  }
+
+  const dbSkipReason =
+    isolatedTestDbUrl && allowDbMutationTests
+      ? false
+      : "Isolated test database (TEST_DATABASE_URL + ALLOW_DB_MUTATION_TESTS=true) not configured; skipped to protect production Neon";
+  const runtimeUrl = isolatedTestDbUrl && allowDbMutationTests ? isolatedTestDbUrl : "";
+
+  // Define parity helper running in database source environment against the isolated test DB
   const runDbParityTest = (fn: (dbRepo: any, staticRepo: any) => Promise<void>) => {
-    return runWithEnv({ PORTFOLIO_CONTENT_SOURCE: "database" }, async () => {
-      const { getContentRepository } = require("./content-repository");
-      const dbRepo = await getContentRepository();
-      const staticRepo = require("./adapters/static");
-      await fn(dbRepo, staticRepo);
-    });
+    return runWithEnv(
+      {
+        PORTFOLIO_CONTENT_SOURCE: "database",
+        DATABASE_URL: runtimeUrl,
+        POSTGRES_URL: runtimeUrl,
+        POSTGRES_URL_NON_POOLING: runtimeUrl,
+        DATABASE_URL_UNPOOLED: runtimeUrl,
+      },
+      async () => {
+        const { getContentRepository } = require("./content-repository");
+        const dbRepo = await getContentRepository();
+        const staticRepo = require("./adapters/static");
+        await fn(dbRepo, staticRepo);
+      }
+    );
   };
 
-  await suite.test("12. Site profile parity", async () => {
+  await suite.test("12. Site profile parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo, staticRepo) => {
       const dbProfile = await dbRepo.getSiteProfile();
       const staticProfile = await staticRepo.getSiteProfile();
@@ -310,7 +371,7 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
     });
   });
 
-  await suite.test("13. Skills parity", async () => {
+  await suite.test("13. Skills parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo, staticRepo) => {
       const dbSkills = await dbRepo.getSkillCategories();
       const staticSkills = await staticRepo.getSkillCategories();
@@ -318,7 +379,7 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
     });
   });
 
-  await suite.test("14. Social links parity", async () => {
+  await suite.test("14. Social links parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo, staticRepo) => {
       const dbSocials = await dbRepo.getSocialLinks();
       const staticSocials = await staticRepo.getSocialLinks();
@@ -326,7 +387,7 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
     });
   });
 
-  await suite.test("15. Project list size and featured parity", async () => {
+  await suite.test("15. Project list size and featured parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo, staticRepo) => {
       const dbProjects = await dbRepo.getPublishedProjects();
       const staticProjects = await staticRepo.getPublishedProjects();
@@ -341,7 +402,7 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
     });
   });
 
-  await suite.test("16. Project details and slugs parity", async () => {
+  await suite.test("16. Project details and slugs parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo, staticRepo) => {
       const staticProjects = await staticRepo.getPublishedProjects();
       for (const staticProj of staticProjects) {
@@ -358,7 +419,7 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
     });
   });
 
-  await suite.test("17. Work experience parity", async () => {
+  await suite.test("17. Work experience parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo, staticRepo) => {
       const dbExp = await dbRepo.getPublishedExperiences();
       const staticExp = await staticRepo.getPublishedExperiences();
@@ -375,7 +436,7 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
     });
   });
 
-  await suite.test("18. Services parity", async () => {
+  await suite.test("18. Services parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo, staticRepo) => {
       const dbServices = await dbRepo.getPublishedServices();
       const staticServices = await staticRepo.getPublishedServices();
@@ -383,14 +444,14 @@ test("Yatish Gurrala Portfolio - Content Repository Test Suite", async (suite) =
     });
   });
 
-  await suite.test("19. Empty articles state parity", async () => {
+  await suite.test("19. Empty articles state parity", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo) => {
       const dbArticles = await dbRepo.getPublishedArticles();
       assert.strictEqual(dbArticles.length, 0);
     });
   });
 
-  await suite.test("20. Security - Draft and archived projects are filtered out", async () => {
+  await suite.test("20. Security - Draft and archived projects are filtered out", { skip: dbSkipReason }, async () => {
     await runDbParityTest(async (dbRepo) => {
       const { neon } = require("@neondatabase/serverless");
       const { drizzle } = require("drizzle-orm/neon-http");
