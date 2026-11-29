@@ -1,51 +1,96 @@
-import Image from "next/image";
+import Link from "next/link";
 
+import { ProductVisual } from "@/components/media/product-visual";
 import { ButtonLink } from "@/components/ui/button-link";
-import { Project } from "@/data/types";
+import type { ProductMedia, Project } from "@/data/types";
+import { sanitizeExternalHttpsUrl } from "@/lib/url-validation";
 
 interface ProjectCardProps {
   project: Project;
 }
 
+const PROJECT_ACCENTS: Record<string, { from: string; to: string; mark: string }> = {
+  citegpt: { from: "#6366f1", to: "#0ea5e9", mark: "CG" },
+  "resumeloop-ai": { from: "#10b981", to: "#0ea5e9", mark: "RL" },
+  "calsnap-ai": { from: "#f59e0b", to: "#10b981", mark: "CS" },
+  techbckp: { from: "#141413", to: "#64748b", mark: "TB" },
+  "retail-pickup-application": { from: "#10b981", to: "#334155", mark: "RP" },
+  "seller-management-application": { from: "#f59e0b", to: "#475569", mark: "SM" },
+  "proctoring-application-migration": { from: "#6366f1", to: "#334155", mark: "PM" },
+};
+
+export function buildProjectCardMedia(project: Project): ProductMedia {
+  const palette = PROJECT_ACCENTS[project.slug] || {
+    from: "#10b981",
+    to: "#64748b",
+    mark: project.title.slice(0, 2).toUpperCase(),
+  };
+  const isRealRasterCover = /\.(png|jpe?g|webp|avif)$/i.test(project.thumbnail);
+
+  return {
+    logoMark: palette.mark,
+    accentFrom: palette.from,
+    accentTo: palette.to,
+    coverSrc: isRealRasterCover ? project.thumbnail : undefined,
+    coverAlt: `${project.title} conceptual architecture illustration`,
+    coverKind: isRealRasterCover ? "conceptual" : undefined,
+    hasRealCover: isRealRasterCover,
+    gallery: [],
+  };
+}
+
 export function ProjectCard({ project }: ProjectCardProps) {
+  const media = buildProjectCardMedia(project);
+  const validLiveUrl = sanitizeExternalHttpsUrl(project.liveUrl);
+  const validRepoUrl = sanitizeExternalHttpsUrl(project.repositoryUrl);
+
   return (
-    <article className="grid-card flex h-full flex-col gap-4 !p-5">
-      <div className="relative aspect-[16/9.5] w-full overflow-hidden rounded-xl border border-neutral-200/70 bg-neutral-100 dark:border-white/10 dark:bg-neutral-900">
-        <Image
-          src={project.thumbnail}
-          alt={`${project.title} project thumbnail`}
-          fill
-          sizes="(min-width: 1280px) 380px, (min-width: 1024px) 50vw, 100vw"
-          className="object-cover object-center"
+    <article className="grid-card flex h-full flex-col gap-5 !p-4 sm:!p-5">
+      <Link
+        href={project.caseStudyUrl}
+        className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-500"
+      >
+        <ProductVisual
+          title={project.title}
+          subtitle={project.shortDescription}
+          categoryLabel={project.category}
+          statusLabel={project.confidentiality.status === "limited" ? "Confidential" : project.projectType}
+          media={media}
         />
-      </div>
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-          <span className="tag !px-2.5 !py-0.5">{project.category}</span>
-          <span>{project.confidentiality.label}</span>
+      </Link>
+
+      <div className="space-y-2.5 px-1">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+          <span className="mono-label uppercase tracking-[0.14em]">{project.category}</span>
+          {project.confidentiality.status === "limited" ? (
+            <span>· Confidentiality-safe</span>
+          ) : null}
         </div>
         <div>
-          <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{project.title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{project.shortDescription}</p>
+          <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            <Link
+              href={project.caseStudyUrl}
+              className="hover:underline decoration-neutral-400 underline-offset-4"
+            >
+              {project.title}
+            </Link>
+          </h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+            {project.shortDescription}
+          </p>
         </div>
-        <ul className="flex flex-wrap gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-          {project.tags.map((tag) => (
-            <li key={tag} className="rounded-full border border-slate-200/70 px-2.5 py-0.5 dark:border-white/10">
-              {tag}
-            </li>
-          ))}
-        </ul>
       </div>
-      <div className="mt-auto flex flex-wrap gap-2.5 pt-1">
-        <ButtonLink href={project.caseStudyUrl}>View Case Study</ButtonLink>
-        {project.liveUrl ? (
-          <ButtonLink href={project.liveUrl} external variant="secondary">
-            Live Product
+
+      <div className="mt-auto flex flex-wrap items-center gap-2.5 px-1 pt-1">
+        <ButtonLink href={project.caseStudyUrl}>Read Case Study</ButtonLink>
+        {validLiveUrl ? (
+          <ButtonLink href={validLiveUrl} external variant="secondary">
+            Live ↗
           </ButtonLink>
         ) : null}
-        {project.repositoryUrl ? (
-          <ButtonLink href={project.repositoryUrl} external variant="secondary">
-            Repository
+        {validRepoUrl ? (
+          <ButtonLink href={validRepoUrl} external variant="secondary">
+            Repo
           </ButtonLink>
         ) : null}
       </div>

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { DigitalCover } from "@/components/store/digital-cover";
 import { ButtonLink } from "@/components/ui/button-link";
 import {
   buildDigitalProductSchema,
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: StoreItemPageProps) {
       title: `${item.title} | Yatish Store`,
       description: item.description,
       path: `/store/${item.slug}`,
-      image: item.thumbnail,
+      image: `/store/${item.slug}/opengraph-image`,
     },
     siteProfile || undefined
   );
@@ -123,14 +123,13 @@ export default async function StoreItemPage({ params }: StoreItemPageProps) {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-neutral-200/70 bg-neutral-100 dark:border-white/10 dark:bg-neutral-900">
-              <Image
-                src={item.thumbnail}
-                alt={`${item.title} preview`}
-                width={1400}
-                height={900}
-                className="h-auto w-full"
-                priority
+            <div>
+              <DigitalCover
+                title={item.title}
+                format={item.format}
+                subtitle={item.tagline}
+                priceLabel={formattedPrice}
+                thumbnailSrc={item.thumbnail}
               />
             </div>
           </div>

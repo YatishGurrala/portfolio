@@ -1,7 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { MediaGallery } from "@/components/media/media-gallery";
+import { ProductVisual } from "@/components/media/product-visual";
 import { ButtonLink } from "@/components/ui/button-link";
 import { buildSoftwareApplicationSchema } from "@/lib/catalog-utils";
 import { getContentRepository } from "@/lib/content-repository";
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: ProductPageProps) {
       title: `${product.name} | Product by Yatish`,
       description: product.description,
       path: `/products/${product.slug}`,
-      image: product.thumbnail,
+      image: `/products/${product.slug}/opengraph-image`,
     },
     siteProfile || undefined
   );
@@ -86,23 +87,24 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       />
 
       <section className="section-space">
-        <div className="page-shell space-y-10">
+        <div className="page-shell space-y-12">
           <Link
             href="/products"
-            className="text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600"
+            className="text-sm font-medium text-neutral-700 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-neutral-950 dark:text-neutral-300 dark:decoration-neutral-700 dark:hover:text-white"
           >
             ← Back to products
           </Link>
 
-          <div className="surface grid gap-8 px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+          {/* Editorial Product Header + Large Visual Hero */}
+          <div className="space-y-8">
+            <div className="max-w-3xl space-y-5">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium">
                 <span className="tag">{product.category}</span>
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${
                     isLive
                       ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
-                      : "border-slate-200/80 text-slate-600 dark:border-white/10 dark:text-slate-300"
+                      : "border-neutral-200/80 text-neutral-600 dark:border-white/10 dark:text-neutral-300"
                   }`}
                 >
                   {isLive ? (
@@ -112,30 +114,30 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 </span>
               </div>
 
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{product.name}</h1>
-              <p className="text-lg leading-8 text-slate-600 dark:text-slate-300">
+              <h1 className="display-heading">{product.name}</h1>
+              <p className="text-lg leading-8 text-neutral-600 dark:text-neutral-300">
                 {product.description}
               </p>
 
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3 pt-1">
                 {validLiveUrl ? (
                   <ButtonLink href={validLiveUrl} external>
-                    Visit {product.name}
+                    Visit {product.name} ↗
                   </ButtonLink>
                 ) : null}
                 {validAppStoreUrl ? (
                   <ButtonLink href={validAppStoreUrl} external variant="secondary">
-                    App Store
+                    App Store ↗
                   </ButtonLink>
                 ) : null}
                 {validPlayStoreUrl ? (
                   <ButtonLink href={validPlayStoreUrl} external variant="secondary">
-                    Google Play
+                    Google Play ↗
                   </ButtonLink>
                 ) : null}
                 {validRepoUrl ? (
                   <ButtonLink href={validRepoUrl} external variant="secondary">
-                    Source Repository
+                    Repository ↗
                   </ButtonLink>
                 ) : null}
                 {product.caseStudySlug ? (
@@ -149,25 +151,33 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-neutral-200/70 bg-neutral-100 dark:border-white/10 dark:bg-neutral-900">
-              <Image
-                src={product.thumbnail}
-                alt={`${product.name} preview`}
-                width={1400}
-                height={900}
-                className="h-auto w-full"
+            <div className="surface p-3 sm:p-4">
+              <ProductVisual
+                title={product.name}
+                subtitle={product.tagline}
+                categoryLabel={product.category}
+                statusLabel={product.statusLabel}
+                media={product.media}
+                aspectClass="aspect-[16/9]"
                 priority
+                sizes="(min-width: 1280px) 1100px, 100vw"
               />
             </div>
           </div>
 
+          <MediaGallery
+            items={product.media?.gallery || []}
+            demoVideoUrl={product.media?.demoVideoUrl}
+            heading="Product screenshots"
+          />
+
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <article className="grid-card space-y-4">
-              <h2 className="text-2xl font-semibold tracking-tight">What it focuses on</h2>
-              <ul className="space-y-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+              <h2 className="text-2xl font-semibold tracking-tight">Key capabilities</h2>
+              <ul className="space-y-3 text-sm leading-7 text-neutral-600 dark:text-neutral-300">
                 {product.highlights.map((item) => (
                   <li key={item} className="flex gap-3">
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-neutral-500" />
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-500" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -176,19 +186,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
             <div className="grid gap-6">
               <article className="grid-card space-y-3">
-                <h2 className="text-xl font-semibold tracking-tight">Built for</h2>
-                <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
+                <h2 className="text-xl font-semibold tracking-tight">Who it&apos;s for</h2>
+                <p className="text-sm leading-7 text-neutral-600 dark:text-neutral-300">
                   {product.audience}
                 </p>
               </article>
 
               <article className="grid-card space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight">Core stack</h2>
+                <h2 className="text-xl font-semibold tracking-tight">Built with</h2>
                 <ul className="flex flex-wrap gap-2">
                   {product.techStack.map((tech) => (
                     <li
                       key={tech}
-                      className="rounded-full border border-slate-200/70 px-3 py-1.5 text-xs dark:border-white/10"
+                      className="mono-label rounded-full border border-neutral-200/80 px-3 py-1.5 text-xs dark:border-white/10"
                     >
                       {tech}
                     </li>
@@ -201,16 +211,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           {product.caseStudySlug ? (
             <article className="surface flex flex-col gap-5 px-6 py-8 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-2">
-                <p className="eyebrow">Deep technical dive</p>
+                <p className="eyebrow">Under the hood</p>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Want the engineering architecture and implementation details?
+                  Explore the engineering architecture behind {product.name}
                 </h2>
-                <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  The full system architecture, engineering trade-offs, and development breakdown for {product.name} live in the engineering case study.
+                <p className="max-w-2xl text-sm leading-7 text-neutral-600 dark:text-neutral-300">
+                  Read the full technical case study covering architecture decisions, engineering challenges, and lessons learned.
                 </p>
               </div>
               <ButtonLink href={`/projects/${product.caseStudySlug}`}>
-                Open Case Study
+                Open Case Study →
               </ButtonLink>
             </article>
           ) : null}

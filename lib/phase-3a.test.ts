@@ -286,4 +286,51 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
     const dbSource = fs.readFileSync(path.resolve("./lib/adapters/db.ts"), "utf-8");
     assert.match(dbSource, /delegate to the static catalog/i);
   });
+
+  await suite.test("10. Default OG metadata uses 1200x630 PNG route rather than SVG placeholder", () => {
+    const defaultMeta = buildMetadata(
+      {
+        title: "Yatish | Engineer, Founder & Creator",
+        description: "Personal website of Yatish Gurrala",
+        path: "/",
+      },
+      { siteUrl: "https://yatish.io", siteName: "Yatish" }
+    );
+    const ogImages = Array.isArray(defaultMeta.openGraph?.images)
+      ? defaultMeta.openGraph.images
+      : [];
+    const first = ogImages[0] as { url: string; width: number; height: number; type: string };
+    assert.equal(first.url, "https://yatish.io/opengraph-image");
+    assert.equal(first.width, 1200);
+    assert.equal(first.height, 630);
+    assert.equal(first.type, "image/png");
+    assert.ok(!first.url.endsWith(".svg"));
+  });
+
+  await suite.test("11. Confidential enterprise case studies point to existing conceptual PNG assets and products avoid fake screenshots", () => {
+    const enterpriseSlugs = [
+      "retail-pickup-application",
+      "seller-management-application",
+      "proctoring-application-migration",
+    ];
+    for (const slug of enterpriseSlugs) {
+      const proj = projects.find((p) => p.slug === slug);
+      assert.ok(proj, `Missing enterprise project ${slug}`);
+      assert.ok(
+        proj.thumbnail.endsWith("/architecture-concept.png"),
+        `Expected conceptual PNG for ${slug}`
+      );
+      const diskPath = path.resolve("./public", proj.thumbnail.replace(/^\/+/, ""));
+      assert.ok(fs.existsSync(diskPath), `Missing conceptual PNG on disk: ${diskPath}`);
+    }
+
+    for (const product of products) {
+      assert.ok(product.media, `Product ${product.slug} should define media metadata`);
+      assert.equal(
+        product.media?.hasRealCover,
+        false,
+        `Product ${product.slug} must not claim a real cover screenshot before real screenshots are supplied`
+      );
+    }
+  });
 });

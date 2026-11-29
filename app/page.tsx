@@ -43,10 +43,13 @@ export default async function HomePage() {
     .filter((item): item is typeof item & { safeHref: string } => Boolean(item.safeHref));
   const techbckpUrl = validSocialLinks.find((item) => item.label === "Techbckp")?.safeHref;
 
-  // Surface a concise mix of engineering case studies (highlighting confidential enterprise + flagship architecture)
   const highlightedCaseStudies = publishedProjects
     .filter((project) =>
-      ["citegpt", "resumeloop-ai", "retail-pickup-application"].includes(project.slug)
+      [
+        "retail-pickup-application",
+        "seller-management-application",
+        "proctoring-application-migration",
+      ].includes(project.slug)
     )
     .slice(0, 3);
 
@@ -104,83 +107,85 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
       />
 
-      {/* 1. Personal Introduction & Positioning */}
-      <section className="section-space">
+      {/* 1. Personal Introduction */}
+      <section className="section-space pb-12 sm:pb-16">
         <div className="page-shell">
-          <div className="surface grid gap-10 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-            <div className="space-y-8">
+          <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-14">
+            <div className="space-y-7">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-neutral-200/80 bg-white/80 px-4 py-1.5 text-xs font-medium text-neutral-700 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-neutral-200">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span className="mono-label uppercase tracking-[0.16em]">
+                  Engineer · Founder · Creator
+                </span>
+              </div>
+
               <div className="space-y-5">
-                <p className="eyebrow">Engineer · Founder · Creator</p>
-                <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                  I build software, products and digital businesses.
+                <h1 className="display-heading text-neutral-950 dark:text-white">
+                  Hey, I&apos;m Yatish. I build{" "}
+                  <span className="editorial-accent font-normal">software, products</span> and
+                  digital businesses.
                 </h1>
-                <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                  I&apos;m {siteConfig.name} — a Senior Mobile &amp; Full-Stack Product Engineer and independent founder building AI SaaS products, mobile applications, technical case studies, and practical developer resources.
+                <p className="max-w-xl text-lg leading-8 text-neutral-600 dark:text-neutral-300">
+                  I&apos;m a software engineer and independent founder turning ideas into useful AI tools, mobile apps, and developer products — while sharing what I learn along the way.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <ButtonLink href="/products">Explore Products</ButtonLink>
-                <ButtonLink href="/projects" variant="secondary">
-                  View Engineering Projects
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <ButtonLink href="/products">Explore What I Build</ButtonLink>
+                <ButtonLink href="/about" variant="secondary">
+                  More About Me
                 </ButtonLink>
-                <ButtonLink href="/contact" variant="secondary">
-                  Work With Me
-                </ButtonLink>
+                <Link
+                  href="/contact"
+                  className="px-2 py-2 text-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-neutral-950 dark:text-neutral-300 dark:decoration-neutral-700 dark:hover:text-white"
+                >
+                  Work together →
+                </Link>
               </div>
-              <ul className="flex flex-wrap gap-3 text-sm text-slate-600 dark:text-slate-300">
-                {siteConfig.heroIndicators.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-full border border-slate-200/70 px-4 py-2 dark:border-white/10"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
             </div>
-            <div className="flex flex-col gap-5">
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-sm dark:border-white/10 dark:bg-slate-900/40 sm:max-w-md lg:max-w-none">
-                <Image
-                  src="/images/profile/yatish-gurrala.png"
-                  alt="Yatish Gurrala — Engineer, Founder, and Creator"
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 420px, (min-width: 640px) 450px, 90vw"
-                  className="object-cover object-top"
-                />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {siteConfig.roleSummary.map((item) => (
-                  <div key={item} className="grid-card p-4">
-                    <p className="text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                      Focus
-                    </p>
-                    <p className="mt-1.5 text-sm font-semibold tracking-tight sm:text-base">
-                      {item}
-                    </p>
-                  </div>
-                ))}
+
+            <div className="mx-auto w-full max-w-sm lg:ml-auto lg:mr-0">
+              <div className="surface overflow-hidden p-2.5">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.35rem] bg-neutral-200/70 dark:bg-neutral-900">
+                  <Image
+                    src="/images/profile/yatish-gurrala.png"
+                    alt="Yatish Gurrala — Engineer, Founder, and Creator"
+                    fill
+                    priority
+                    fetchPriority="high"
+                    sizes="(min-width: 1024px) 380px, (min-width: 640px) 400px, 90vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="flex items-center justify-between px-3 pb-1.5 pt-3 text-xs text-neutral-600 dark:text-neutral-300">
+                  <span className="font-medium text-neutral-900 dark:text-white">
+                    {siteConfig.name}
+                  </span>
+                  <span className="mono-label text-[11px] text-neutral-500 dark:text-neutral-400">
+                    yatish.io
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Featured Software Products */}
+      {/* 2. Products I Have Built */}
       {featuredProducts.length > 0 ? (
-        <section id="products" className="section-space pt-0">
+        <section id="products" className="section-space pt-6">
           <div className="page-shell space-y-10">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading
-                eyebrow="Software products"
-                title="Independent products and applications"
-                description="Commercial software built across AI SaaS and mobile — each paired with transparent product positioning and technical architecture write-ups."
+                eyebrow="What I build"
+                title="Software products & independent apps"
+                description="Products I design, build, and ship — from AI SaaS tools to cross-platform mobile apps."
               />
               <ButtonLink href="/products" variant="secondary">
-                All Products
+                All Products →
               </ButtonLink>
             </div>
-            <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
               {featuredProducts.map((product) => (
                 <ProductCard key={product.slug} product={product} />
               ))}
@@ -189,21 +194,62 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* 3. Featured Digital Products (Rendered ONLY when genuinely purchasable items exist) */}
+      {/* 3. What I Am Currently Building ("Now") */}
+      <section className="section-space pt-0">
+        <div className="page-shell">
+          <div className="surface grid gap-8 p-7 sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+            <div className="space-y-3">
+              <p className="eyebrow">Now</p>
+              <h2 className="section-title">What I&apos;m focused on right now</h2>
+              <p className="text-sm leading-7 text-neutral-600 dark:text-neutral-300">
+                A quick snapshot of where my time and curiosity are going this season.
+              </p>
+            </div>
+            <ul className="divide-y divide-neutral-200/70 dark:divide-white/10">
+              <li className="flex flex-col gap-1 pb-5 sm:flex-row sm:items-baseline sm:justify-between">
+                <span className="font-semibold text-neutral-950 dark:text-white">
+                  Growing ResumeLoopAI &amp; CiteGPT
+                </span>
+                <span className="text-sm text-neutral-600 dark:text-neutral-300">
+                  Iterating on real user workflows, citations, and product polish.
+                </span>
+              </li>
+              <li className="flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between">
+                <span className="font-semibold text-neutral-950 dark:text-white">
+                  Preparing CalSnapAI for release
+                </span>
+                <span className="text-sm text-neutral-600 dark:text-neutral-300">
+                  Refining photo-first macro review and offline Flutter flows.
+                </span>
+              </li>
+              <li className="flex flex-col gap-1 pt-5 sm:flex-row sm:items-baseline sm:justify-between">
+                <span className="font-semibold text-neutral-950 dark:text-white">
+                  Building Yatish.io as a creator home
+                </span>
+                <span className="text-sm text-neutral-600 dark:text-neutral-300">
+                  Turning lessons from shipping software into future templates and writing.
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Digital Resources & Templates (Rendered ONLY when purchasable items exist) */}
       {featuredStoreItems.length > 0 ? (
         <section id="store" className="section-space pt-0">
           <div className="page-shell space-y-10">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading
-                eyebrow="Digital store"
-                title="Templates, starter kits, and developer resources"
-                description="Practical code assets, boilerplates, and guides built from real production engineering work."
+                eyebrow="What I sell"
+                title="Templates, starter kits & guides"
+                description="Reusable code foundations and practical guides extracted from real shipped products."
               />
               <ButtonLink href="/store" variant="secondary">
-                Browse Store
+                Visit Store →
               </ButtonLink>
             </div>
-            <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
               {featuredStoreItems.map((item) => (
                 <StoreProductCard key={item.slug} item={item} />
               ))}
@@ -212,82 +258,36 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* 4. Professional Experience & Engineering Case Studies */}
-      <section id="engineering" className="section-space pt-0">
-        <div className="page-shell space-y-10">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHeading
-              eyebrow="Engineering track record"
-              title="Enterprise experience and technical case studies"
-              description="Hands-on mobile and full-stack delivery spanning high-volume retail, banking, proctoring migrations, and AI product architecture."
-            />
-            <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/projects" variant="secondary">
-                All Case Studies
-              </ButtonLink>
-              <ButtonLink href="/about" variant="secondary">
-                Experience Timeline
-              </ButtonLink>
-            </div>
-          </div>
-
-          <div className="surface p-6 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-              Verified engineering history
-            </p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {experiences.map((exp) => (
-                <div
-                  key={`${exp.organization}-${exp.startDate}`}
-                  className="rounded-2xl border border-slate-200/70 p-4 dark:border-white/10"
-                >
-                  <p className="text-base font-semibold tracking-tight">{exp.organization}</p>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{exp.role}</p>
-                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    {exp.startDate} — {exp.current ? "Present" : exp.endDate || ""}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-3">
-            {highlightedCaseStudies.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Latest Articles (Rendered ONLY when published articles exist) */}
+      {/* 5. Articles & Ideas (Rendered ONLY when published articles exist) */}
       {articles.length > 0 ? (
         <section id="articles" className="section-space pt-0">
           <div className="page-shell space-y-10">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading
-                eyebrow="Writing"
-                title="Articles and technical notes"
-                description="Writing on mobile engineering, AI product architecture, and building independent software."
+                eyebrow="What I share"
+                title="Articles & builder notes"
+                description="Honest notes on product engineering, mobile architecture, and indie software."
               />
               <ButtonLink href="/articles" variant="secondary">
-                All Articles
+                All Writing →
               </ButtonLink>
             </div>
             <div className="grid gap-6 lg:grid-cols-3">
               {articles.slice(0, 3).map((article) => (
                 <article key={article.title} className="grid-card flex h-full flex-col gap-4">
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="tag">{article.platform}</span>
+                  <div className="mono-label flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                    <span>{article.platform}</span>
+                    <span>·</span>
                     <span>{article.publishedAt}</span>
                   </div>
                   <h3 className="text-xl font-semibold tracking-tight">{article.title}</h3>
-                  <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
+                  <p className="text-sm leading-7 text-neutral-600 dark:text-neutral-300">
                     {article.description}
                   </p>
                   <div className="mt-auto pt-2">
                     <Link
                       href={article.externalUrl || "/articles"}
-                      className="text-sm font-semibold underline decoration-neutral-300 underline-offset-4 dark:decoration-neutral-600"
+                      className="text-sm font-medium underline decoration-neutral-300 underline-offset-4 dark:decoration-neutral-700"
                     >
                       Read article →
                     </Link>
@@ -299,87 +299,88 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* 6. Consulting & Techbckp Services */}
-      <section className="section-space pt-0">
-        <div className="page-shell grid gap-6 lg:grid-cols-3">
-          <article className="grid-card flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <p className="eyebrow">Personal Consulting</p>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Technical Advisory &amp; Architecture
-              </h2>
-              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-                Direct engineering guidance on AI/RAG workflows, mobile modernization, product scoping, and architecture decisions.
-              </p>
-            </div>
-            <div>
-              <ButtonLink href="/services" variant="secondary">
-                Explore Consulting
+      {/* 6. Selected Engineering Experience */}
+      <section id="engineering" className="section-space pt-0">
+        <div className="page-shell space-y-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading
+              eyebrow="Engineering background"
+              title="Enterprise mobile & product engineering"
+              description="Before and alongside building my own products, I've shipped production Android and full-stack systems for large teams."
+            />
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink href="/projects" variant="secondary">
+                All Case Studies
               </ButtonLink>
-            </div>
-          </article>
-
-          <article className="grid-card flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <p className="eyebrow">Engineering Roles</p>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Senior &amp; Contract Engineering
-              </h2>
-              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-                Available for Senior Mobile (Android/Kotlin/Flutter), Full-Stack Product Engineer, and international contract engagements.
-              </p>
-            </div>
-            <div>
               <ButtonLink href="/about" variant="secondary">
-                Review Experience
+                Full Timeline
               </ButtonLink>
             </div>
-          </article>
+          </div>
 
-          <article className="grid-card flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <p className="eyebrow">Product Studio</p>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Techbckp Development Services
-              </h2>
-              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-                Need end-to-end delivery for an MVP, web application, or business website? Explore dedicated studio services through Techbckp.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <ButtonLink href="/services" variant="secondary">
-                Service Scope
-              </ButtonLink>
-              {techbckpUrl ? (
-                <ButtonLink href={techbckpUrl} external variant="secondary">
-                  Visit Techbckp
-                </ButtonLink>
-              ) : null}
-            </div>
-          </article>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-neutral-200/80 py-5 text-sm dark:border-white/10">
+            <span className="mono-label text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+              Experience
+            </span>
+            {experiences.map((exp) => (
+              <span
+                key={`${exp.organization}-${exp.startDate}`}
+                className="font-medium text-neutral-800 dark:text-neutral-200"
+              >
+                {exp.organization}
+                <span className="ml-1.5 text-xs font-normal text-neutral-500 dark:text-neutral-400">
+                  ({exp.role})
+                </span>
+              </span>
+            ))}
+          </div>
+
+          <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {highlightedCaseStudies.map((project) => (
+              <ProjectCard key={project.slug} project={project} />
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 7. Contact & Social Links */}
+      {/* 7. Opportunities to Work Together */}
       <section className="section-space pt-0">
         <div className="page-shell">
-          <div className="surface flex flex-col gap-6 px-6 py-10 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="surface grid gap-8 px-7 py-10 sm:px-10 sm:py-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div className="space-y-4">
-              <p className="eyebrow">Connect</p>
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                Hiring, building a product, or exploring a collaboration?
+              <p className="eyebrow">Work together</p>
+              <h2 className="section-title">
+                Building something interesting, hiring a senior engineer, or want technical advice?
               </h2>
-              <p className="max-w-2xl text-base leading-8 text-slate-600 dark:text-slate-300">
-                Reach out for senior engineering roles, international contracts, technical consulting, or questions about my products.
+              <p className="max-w-2xl text-base leading-8 text-neutral-600 dark:text-neutral-300">
+                I take on select consulting, international engineering contracts, and full product builds through{" "}
+                {techbckpUrl ? (
+                  <a
+                    href={techbckpUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-neutral-950 underline decoration-neutral-400 underline-offset-4 dark:text-white"
+                  >
+                    Techbckp
+                  </a>
+                ) : (
+                  "Techbckp"
+                )}
+                . Say hello and tell me what you&apos;re working on.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 lg:justify-end">
               <ButtonLink href="/contact">Get in Touch</ButtonLink>
-              {validSocialLinks.map((link) => (
-                <ButtonLink key={link.label} href={link.safeHref} external variant="secondary">
-                  {link.label}
-                </ButtonLink>
-              ))}
+              <ButtonLink href="/services" variant="secondary">
+                How I Can Help
+              </ButtonLink>
+              {validSocialLinks
+                .filter((link) => link.label !== "Techbckp")
+                .map((link) => (
+                  <ButtonLink key={link.label} href={link.safeHref} external variant="secondary">
+                    {link.label} ↗
+                  </ButtonLink>
+                ))}
             </div>
           </div>
         </div>

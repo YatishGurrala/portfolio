@@ -8,6 +8,8 @@ interface MetadataOptions {
   description: string;
   path?: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 interface SiteProfile {
@@ -16,7 +18,14 @@ interface SiteProfile {
 }
 
 export function buildMetadata(
-  { title, description, path = "/", image = "/og/default.svg" }: MetadataOptions,
+  {
+    title,
+    description,
+    path = "/",
+    image = "/opengraph-image",
+    imageWidth = 1200,
+    imageHeight = 630,
+  }: MetadataOptions,
   siteProfile?: SiteProfile
 ): Metadata {
   const siteUrl = normalizeSiteUrl(siteProfile?.siteUrl || resolveSiteUrl());
@@ -40,6 +49,9 @@ export function buildMetadata(
       images: [
         {
           url: imageUrl,
+          width: imageWidth,
+          height: imageHeight,
+          type: "image/png",
           alt: title,
         },
       ],

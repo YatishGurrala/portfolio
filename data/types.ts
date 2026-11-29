@@ -150,6 +150,32 @@ export interface WorkExperience {
   featured: boolean;
 }
 
+export interface ProductMediaItem {
+  id: string;
+  src: string;
+  darkSrc?: string;
+  alt: string;
+  caption?: string;
+  kind: "desktop" | "mobile" | "conceptual" | "diagram";
+  /** True only for real product screenshots (not conceptual diagrams or placeholders). */
+  isRealScreenshot?: boolean;
+}
+
+export interface ProductMedia {
+  logoSrc?: string;
+  logoMark: string;
+  accentFrom: string;
+  accentTo: string;
+  coverSrc?: string;
+  coverDarkSrc?: string;
+  coverAlt?: string;
+  coverKind?: "desktop" | "mobile" | "conceptual";
+  /** True only when coverSrc is a verified screenshot or bespoke conceptual illustration. */
+  hasRealCover?: boolean;
+  demoVideoUrl?: string;
+  gallery: ProductMediaItem[];
+}
+
 export interface Product {
   slug: string;
   name: string;
@@ -161,6 +187,7 @@ export interface Product {
   publicationStatus: PublicationStatus;
   featured: boolean;
   thumbnail: string;
+  media?: ProductMedia;
   liveUrl?: string;
   appStoreUrl?: string;
   playStoreUrl?: string;

@@ -1,13 +1,17 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ShareButtons } from "@/components/case-study/share-buttons";
+import { MediaGallery } from "@/components/media/media-gallery";
+import { ProductVisual } from "@/components/media/product-visual";
+import { buildProjectCardMedia } from "@/components/projects/project-card";
 import { ButtonLink } from "@/components/ui/button-link";
+import type { ProductMediaItem } from "@/data/types";
 import { buildMetadata } from "@/lib/metadata";
 import { getContentRepository } from "@/lib/content-repository";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { buildAbsoluteUrl, normalizeSiteUrl } from "@/lib/site-url";
+import { sanitizeExternalHttpsUrl } from "@/lib/url-validation";
 
 interface ProjectPageProps {
   params: Promise<{
@@ -39,7 +43,7 @@ export async function generateMetadata({ params }: ProjectPageProps) {
     title: `${project.title} | Case study`,
     description: project.description,
     path: project.caseStudyUrl,
-    image: project.thumbnail,
+    image: `/projects/${project.slug}/opengraph-image`,
   }, siteProfile || undefined);
 }
 
@@ -57,13 +61,26 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const siteUrl = normalizeSiteUrl(siteProfile?.siteUrl);
   const canonicalUrl = buildAbsoluteUrl(project.caseStudyUrl, siteUrl);
+  const heroMedia = buildProjectCardMedia(project);
+  const safeLiveUrl = sanitizeExternalHttpsUrl(project.liveUrl);
+
+  const galleryItems: ProductMediaItem[] = project.screenshots
+    .filter((shot) => /\.(png|jpe?g|webp|avif)$/i.test(shot.src))
+    .map((shot, idx) => ({
+      id: `${project.slug}-shot-${idx}`,
+      src: shot.src,
+      alt: shot.alt,
+      caption: shot.caption,
+      kind: shot.type === "diagram" ? "conceptual" : shot.type === "mobile" ? "mobile" : "desktop",
+      isRealScreenshot: shot.type !== "diagram",
+    }));
 
   const creativeWorkSchema = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: project.title,
     description: project.description,
-    image: buildAbsoluteUrl(project.thumbnail, siteUrl),
+    image: buildAbsoluteUrl(`/projects/${project.slug}/opengraph-image`, siteUrl),
     url: canonicalUrl,
     creator: {
       "@type": "Person",
@@ -102,25 +119,31 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 </p>
               ) : null}
               <div className="flex flex-wrap gap-3">
-                {project.liveUrl ? (
-                  <ButtonLink href={project.liveUrl} external>
-                    Live product
+                {safeLiveUrl ? (
+                  <ButtonLink href={safeLiveUrl} external>
+                    Live product ↗
                   </ButtonLink>
                 ) : null}
-                <ButtonLink href="/contact" variant={project.liveUrl ? "secondary" : "primary"}>
+                <ButtonLink href="/contact" variant={safeLiveUrl ? "secondary" : "primary"}>
                   Discuss a Project
                 </ButtonLink>
               </div>
               <ShareButtons title={project.title} url={canonicalUrl} />
             </div>
-            <div className="overflow-hidden rounded-3xl border border-neutral-200/70 bg-neutral-100 dark:border-white/10 dark:bg-neutral-900">
-              <Image
-                src={project.thumbnail}
-                alt={`${project.title} hero image`}
-                width={1400}
-                height={900}
-                className="h-auto w-full"
+            <div>
+              <ProductVisual
+                title={project.title}
+                subtitle={project.shortDescription}
+                categoryLabel={project.category}
+                statusLabel={
+                  project.confidentiality.status === "limited"
+                    ? "Conceptual abstraction"
+                    : project.projectType
+                }
+                media={heroMedia}
+                aspectClass="aspect-[16/10]"
                 priority
+                sizes="(min-width: 1024px) 540px, 100vw"
               />
             </div>
           </div>
@@ -200,27 +223,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </div>
           </article>
 
-          <article className="space-y-6">
-            <h2 className="text-2xl font-semibold tracking-tight">Screenshots and visuals</h2>
-            <div className="grid gap-6 lg:grid-cols-3">
-              {project.screenshots.map((shot) => (
-                <figure key={shot.src} className="grid-card overflow-hidden p-0">
-                  <Image src={shot.src} alt={shot.alt} width={1200} height={900} className="h-auto w-full" />
-                  <figcaption className="p-5 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    <span className="mb-2 inline-flex rounded-full border border-slate-200/70 px-3 py-1 text-xs uppercase tracking-[0.18em] dark:border-white/10">
-                      {shot.type}
-                    </span>
-                    <div>{shot.caption}</div>
-                    {shot.videoUrl ? (
-                      <a className="mt-3 inline-flex text-sm font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600" href={shot.videoUrl} target="_blank" rel="noreferrer">
-                        Watch video demo
-                      </a>
-                    ) : null}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </article>
+          <MediaGallery
+            items={galleryItems}
+            heading={
+              project.confidentiality.status === "limited"
+                ? "Conceptual architecture visual"
+                : "Screenshots and visuals"
+            }
+          />
 
           <article className="space-y-6">
             <h2 className="text-2xl font-semibold tracking-tight">Technical architecture</h2>

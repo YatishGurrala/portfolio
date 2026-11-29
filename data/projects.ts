@@ -368,7 +368,7 @@ export const projects: Project[] = [
       "Generalized professional Android work supporting retail pickup flows, user guidance, and day-to-day operational usability.",
     category: "Professional Experience",
     tags: ["Professional experience", "Android", "Retail workflows"],
-    thumbnail: "/images/projects/retail-pickup-application/cover.svg",
+    thumbnail: "/images/projects/retail-pickup-application/architecture-concept.png",
     featured: false,
     caseStudyUrl: "/projects/retail-pickup-application",
     confidentiality: {
@@ -403,7 +403,12 @@ export const projects: Project[] = [
       { title: "Confidentiality-safe presentation", description: "Keep the case study safe without exposing protected information." },
     ],
     screenshots: [
-      { src: "/images/projects/retail-pickup-application/cover.svg", alt: "Retail pickup placeholder visual", caption: "Diagram placeholder representing mobile workflows.", type: "mobile" },
+      {
+        src: "/images/projects/retail-pickup-application/architecture-concept.png",
+        alt: "Conceptual mobile application and GraphQL order-fulfillment workflow architecture illustration",
+        caption: "Conceptual architecture illustration — non-confidential abstraction of mobile client, GraphQL state transitions, and offline caching.",
+        type: "diagram",
+      },
     ],
     architecture: [
       { label: "Frontend", items: ["Android app workflows"] },
@@ -434,7 +439,7 @@ export const projects: Project[] = [
       "Generalized Android experience supporting seller operations, management tasks, and production workflows.",
     category: "Professional Experience",
     tags: ["Professional experience", "Android", "Seller workflows"],
-    thumbnail: "/images/projects/seller-management-application/cover.svg",
+    thumbnail: "/images/projects/seller-management-application/architecture-concept.png",
     featured: false,
     caseStudyUrl: "/projects/seller-management-application",
     confidentiality: {
@@ -469,7 +474,12 @@ export const projects: Project[] = [
       { title: "Confidentiality-safe storytelling", description: "Represent real experience without exposing the underlying system." },
     ],
     screenshots: [
-      { src: "/images/projects/seller-management-application/cover.svg", alt: "Seller management placeholder visual", caption: "Diagram placeholder representing seller workflows.", type: "mobile" },
+      {
+        src: "/images/projects/seller-management-application/architecture-concept.png",
+        alt: "Conceptual modular Android feature architecture and mobile CI/CD workflow illustration",
+        caption: "Conceptual architecture illustration — non-confidential abstraction of modular Android layers, local persistence, and CI/CD verification.",
+        type: "diagram",
+      },
     ],
     architecture: [
       { label: "Frontend", items: ["Android app workflows"] },
@@ -500,7 +510,7 @@ export const projects: Project[] = [
       "Generalized professional experience covering Android migration work for a proctoring-related application.",
     category: "Professional Experience",
     tags: ["Professional experience", "Migration", "Android modernization"],
-    thumbnail: "/images/projects/proctoring-application-migration/cover.svg",
+    thumbnail: "/images/projects/proctoring-application-migration/architecture-concept.png",
     featured: false,
     caseStudyUrl: "/projects/proctoring-application-migration",
     confidentiality: {
@@ -535,7 +545,12 @@ export const projects: Project[] = [
       { title: "Generalized communication", description: "Present the work safely for a public portfolio." },
     ],
     screenshots: [
-      { src: "/images/projects/proctoring-application-migration/cover.svg", alt: "Proctoring migration placeholder visual", caption: "Diagram placeholder representing migration flows.", type: "diagram" },
+      {
+        src: "/images/projects/proctoring-application-migration/architecture-concept.png",
+        alt: "Conceptual legacy-to-modern Android application migration and security boundary architecture illustration",
+        caption: "Conceptual architecture illustration — non-confidential abstraction of gradual legacy modernization and isolated container boundaries.",
+        type: "diagram",
+      },
     ],
     architecture: [
       { label: "Frontend", items: ["Android app workflows"] },
