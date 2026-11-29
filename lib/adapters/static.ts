@@ -12,10 +12,14 @@ import {
 } from "@/data/store";
 import { experiences } from "@/data/experience";
 import { services } from "@/data/services";
-import { articles } from "@/data/articles";
+import { articles as staticExternalArticles } from "@/data/articles";
 import { siteConfig } from "@/data/site";
 import { socialLinks, contactFormConfig } from "@/data/socialLinks";
 import { skillCategories } from "@/data/skills";
+import {
+  getPublishedArticlesFromDirectory,
+  mergePublishedArticles,
+} from "@/lib/articles";
 import {
   Project,
   Product,
@@ -73,12 +77,13 @@ export const getPublishedServices = async (): Promise<Service[]> => {
 };
 
 export const getPublishedArticles = async (): Promise<Article[]> => {
-  return [...articles];
+  const mdxArticles = getPublishedArticlesFromDirectory();
+  return mergePublishedArticles(mdxArticles, staticExternalArticles);
 };
 
 export const getArticleBySlug = async (slug: string): Promise<Article | null> => {
-  // Static articles doesn't have slug, but let's derive it or match title slugified
-  return articles.find((a) => a.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === slug) || null;
+  const published = await getPublishedArticles();
+  return published.find((article) => article.slug === slug) || null;
 };
 
 export const getSiteProfile = async () => {

@@ -3,6 +3,7 @@ import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/g
 
 import "./globals.css";
 
+import { VercelTelemetry } from "@/components/analytics/vercel-telemetry";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { buildMetadata } from "@/lib/metadata";
@@ -31,13 +32,29 @@ const jetBrainsMono = JetBrains_Mono({
 export async function generateMetadata() {
   const repository = await getContentRepository();
   const siteConfig = await repository.getSiteProfile();
+  const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 
-  return buildMetadata({
-    title: "Yatish | Engineer, Founder & Creator",
-    description:
-      "Personal website of Yatish Gurrala — Engineer, Founder, and Creator building software products, mobile and full-stack systems, engineering case studies, consulting, and digital resources.",
-    path: "/",
-  }, siteConfig || undefined);
+  const metadata = buildMetadata(
+    {
+      title: "Yatish | Engineer, Founder & Creator",
+      description:
+        "Personal website of Yatish Gurrala — Engineer, Founder, and Creator building software products, mobile and full-stack systems, writing across technology, products, growth, and life.",
+      path: "/",
+      includeFeedLinks: true,
+    },
+    siteConfig || undefined
+  );
+
+  if (googleVerification) {
+    return {
+      ...metadata,
+      verification: {
+        google: googleVerification,
+      },
+    };
+  }
+
+  return metadata;
 }
 
 export const viewport: Viewport = {
@@ -83,6 +100,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main className="flex-1">{children}</main>
           <SiteFooter />
         </div>
+        <VercelTelemetry />
       </body>
     </html>
   );

@@ -1,14 +1,32 @@
+"use client";
+
 import Link from "next/link";
 import { ReactNode } from "react";
+
+import { appendReferralParams, type AnalyticsEventName } from "@/lib/analytics";
+import { trackAnalyticsEvent } from "@/lib/analytics-client";
 
 interface ButtonLinkProps {
   href: string;
   children: ReactNode;
   variant?: "primary" | "secondary";
   external?: boolean;
+  analyticsEvent?: AnalyticsEventName;
+  analyticsProps?: Record<string, unknown>;
+  analyticsKey?: string;
+  referralCampaign?: string;
 }
 
-export function ButtonLink({ href, children, variant = "primary", external = false }: ButtonLinkProps) {
+export function ButtonLink({
+  href,
+  children,
+  variant = "primary",
+  external = false,
+  analyticsEvent,
+  analyticsProps,
+  analyticsKey,
+  referralCampaign,
+}: ButtonLinkProps) {
   const isPrimary = variant === "primary";
   const className =
     "inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500";
@@ -24,16 +42,36 @@ export function ButtonLink({ href, children, variant = "primary", external = fal
         borderColor: "var(--button-secondary-border)",
       };
 
+  const handleClick = () => {
+    if (!analyticsEvent) {
+      return;
+    }
+    trackAnalyticsEvent(analyticsEvent, analyticsProps, {
+      clickKey: analyticsKey || href,
+    });
+  };
+
   if (external) {
+    const resolvedHref = referralCampaign
+      ? appendReferralParams(href, { campaign: referralCampaign }) || href
+      : href;
+
     return (
-      <a className={className} style={style} href={href} target="_blank" rel="noopener noreferrer">
+      <a
+        className={className}
+        style={style}
+        href={resolvedHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={handleClick}
+      >
         {children}
       </a>
     );
   }
 
   return (
-    <Link className={className} style={style} href={href}>
+    <Link className={className} style={style} href={href} onClick={handleClick}>
       {children}
     </Link>
   );

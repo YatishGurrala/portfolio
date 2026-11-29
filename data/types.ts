@@ -61,14 +61,61 @@ export interface Service {
   category: "Core" | "Engagement";
 }
 
+export interface ContentPillar {
+  slug: string;
+  name: string;
+  description: string;
+  accent: string;
+}
+
+export type NewsletterProvider =
+  | "substack"
+  | "brevo"
+  | "kit"
+  | "buttondown"
+  | "beehiiv";
+
+export interface NewsletterConfig {
+  enabled: boolean;
+  provider: NewsletterProvider;
+  providerLabel: string;
+  publicationName: string;
+  publicationUrl?: string;
+  eyebrow: string;
+  heading: string;
+  description: string;
+  ctaLabel: string;
+}
+
+export interface ArticleTocItem {
+  id: string;
+  text: string;
+  level: 2 | 3;
+}
+
 export interface Article {
+  slug: string;
+  articleType: "native" | "external";
   title: string;
   description: string;
+  author: string;
+  category: string;
   platform: string;
   publishedAt: string;
+  updatedAt?: string;
+  publicationStatus: PublicationStatus;
   coverImage: string;
+  coverAlt?: string;
   externalUrl: string;
+  canonicalUrl?: string;
   tags: string[];
+  readingTimeMinutes?: number;
+  relatedProductSlugs?: string[];
+  relatedArticleSlugs?: string[];
+  relatedResourceSlugs?: string[];
+  syndicationTargets?: string[];
+  mdxBody?: string;
+  toc?: ArticleTocItem[];
   placeholder?: boolean;
 }
 

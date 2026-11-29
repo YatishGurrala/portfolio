@@ -8,15 +8,22 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/repository.test.ts lib/domain-migration.test.ts lib/phase-3a.test.ts"
+    "test": "tsx --test lib/repository.test.ts lib/domain-migration.test.ts lib/phase-3a.test.ts lib/phase-3b.test.ts"
   },
   "dependencies": {
+    "@mdx-js/mdx": "^3.1.1",
     "@neondatabase/serverless": "^1.1.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "drizzle-orm": "^0.45.2",
+    "gray-matter": "^4.0.3",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "server-only": "^0.0.1"
+    "rehype-pretty-code": "^0.14.6",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
+    "shiki": "^4.6.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

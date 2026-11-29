@@ -121,7 +121,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
               <div className="flex flex-wrap gap-3 pt-1">
                 {validLiveUrl ? (
-                  <ButtonLink href={validLiveUrl} external>
+                  <ButtonLink
+                    href={validLiveUrl}
+                    external
+                    referralCampaign="product_detail"
+                    analyticsEvent="product_outbound_click"
+                    analyticsProps={{ product: product.slug, placement: "detail" }}
+                    analyticsKey={`product-detail-${product.slug}`}
+                  >
                     Visit {product.name} ↗
                   </ButtonLink>
                 ) : null}

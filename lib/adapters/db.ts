@@ -275,13 +275,19 @@ export const getPublishedArticles = async (): Promise<Article[]> => {
     .where(eq(schema.articles.publicationStatus, "published"));
 
   return rows.map((r) => ({
+    slug: r.slug,
+    articleType: r.articleType === "external" ? "external" : "native",
     title: r.title,
     description: r.description,
+    author: "Yatish Gurrala",
+    category: "Software Engineering & AI",
     platform: r.platform,
     publishedAt: r.publishedAt ? r.publishedAt.toISOString() : "",
+    publicationStatus: r.publicationStatus as Article["publicationStatus"],
     coverImage: r.coverImage || "",
     externalUrl: r.externalUrl || "",
     tags: r.tags,
+    mdxBody: r.markdownContent || undefined,
   }));
 };
 
@@ -304,13 +310,19 @@ export const getArticleBySlug = async (slug: string): Promise<Article | null> =>
 
   const r = rows[0];
   return {
+    slug: r.slug,
+    articleType: r.articleType === "external" ? "external" : "native",
     title: r.title,
     description: r.description,
+    author: "Yatish Gurrala",
+    category: "Software Engineering & AI",
     platform: r.platform,
     publishedAt: r.publishedAt ? r.publishedAt.toISOString() : "",
+    publicationStatus: r.publicationStatus as Article["publicationStatus"],
     coverImage: r.coverImage || "",
     externalUrl: r.externalUrl || "",
     tags: r.tags,
+    mdxBody: r.markdownContent || undefined,
   };
 };
 

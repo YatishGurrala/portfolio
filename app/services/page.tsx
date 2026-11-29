@@ -77,7 +77,13 @@ export default async function ServicesPage() {
               </p>
             </div>
             <div>
-              <ButtonLink href="/contact" variant="secondary">
+              <ButtonLink
+                href="/contact"
+                variant="secondary"
+                analyticsEvent="consulting_inquiry"
+                analyticsProps={{ track: "personal_consulting" }}
+                analyticsKey="services-personal-consulting"
+              >
                 Request Consulting
               </ButtonLink>
             </div>
@@ -94,7 +100,13 @@ export default async function ServicesPage() {
               </p>
             </div>
             <div>
-              <ButtonLink href="/contact" variant="secondary">
+              <ButtonLink
+                href="/contact"
+                variant="secondary"
+                analyticsEvent="consulting_inquiry"
+                analyticsProps={{ track: "engineering_contract" }}
+                analyticsKey="services-engineering-contract"
+              >
                 Discuss a Role or Contract
               </ButtonLink>
             </div>
@@ -112,11 +124,24 @@ export default async function ServicesPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               {techbckpUrl ? (
-                <ButtonLink href={techbckpUrl} external>
+                <ButtonLink
+                  href={techbckpUrl}
+                  external
+                  referralCampaign="services_techbckp"
+                  analyticsEvent="consulting_inquiry"
+                  analyticsProps={{ track: "techbckp_outbound" }}
+                  analyticsKey="services-techbckp"
+                >
                   Visit Techbckp
                 </ButtonLink>
               ) : null}
-              <ButtonLink href="/contact" variant="secondary">
+              <ButtonLink
+                href="/contact"
+                variant="secondary"
+                analyticsEvent="consulting_inquiry"
+                analyticsProps={{ track: "techbckp_inquiry" }}
+                analyticsKey="services-techbckp-contact"
+              >
                 Inquire
               </ButtonLink>
             </div>
@@ -169,7 +194,14 @@ export default async function ServicesPage() {
               Share your timeline, technical context, and goals to align on the right collaboration format.
             </p>
           </div>
-          <ButtonLink href="/contact">Start a Conversation</ButtonLink>
+          <ButtonLink
+            href="/contact"
+            analyticsEvent="consulting_inquiry"
+            analyticsProps={{ track: "services_footer" }}
+            analyticsKey="services-footer-cta"
+          >
+            Start a Conversation
+          </ButtonLink>
         </article>
       </div>
     </section>

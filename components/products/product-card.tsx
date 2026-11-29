@@ -66,7 +66,14 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
       <div className="mt-auto flex flex-wrap items-center gap-2.5 px-1 pt-1">
         {validLiveUrl ? (
-          <ButtonLink href={validLiveUrl} external>
+          <ButtonLink
+            href={validLiveUrl}
+            external
+            referralCampaign="product_card"
+            analyticsEvent="product_outbound_click"
+            analyticsProps={{ product: product.slug, placement: "card" }}
+            analyticsKey={`product-card-${product.slug}`}
+          >
             Visit Product ↗
           </ButtonLink>
         ) : (

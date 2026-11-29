@@ -120,15 +120,32 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               ) : null}
               <div className="flex flex-wrap gap-3">
                 {safeLiveUrl ? (
-                  <ButtonLink href={safeLiveUrl} external>
+                  <ButtonLink
+                    href={safeLiveUrl}
+                    external
+                    referralCampaign="case_study"
+                    analyticsEvent="product_outbound_click"
+                    analyticsProps={{ product: project.slug, placement: "case_study" }}
+                    analyticsKey={`case-study-live-${project.slug}`}
+                  >
                     Live product ↗
                   </ButtonLink>
                 ) : null}
-                <ButtonLink href="/contact" variant={safeLiveUrl ? "secondary" : "primary"}>
+                <ButtonLink
+                  href="/contact"
+                  variant={safeLiveUrl ? "secondary" : "primary"}
+                  analyticsEvent="contact_click"
+                  analyticsProps={{ placement: "case_study_hero" }}
+                  analyticsKey={`case-study-contact-${project.slug}`}
+                >
                   Discuss a Project
                 </ButtonLink>
               </div>
-              <ShareButtons title={project.title} url={canonicalUrl} />
+              <ShareButtons
+                title={project.title}
+                url={canonicalUrl}
+                contentSlug={project.slug}
+              />
             </div>
             <div>
               <ProductVisual

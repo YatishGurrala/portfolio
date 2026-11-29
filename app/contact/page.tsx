@@ -107,6 +107,9 @@ export default async function ContactPage() {
                   href={link.safeHref}
                   external
                   variant={link.label === "LinkedIn" ? "primary" : "secondary"}
+                  analyticsEvent="contact_click"
+                  analyticsProps={{ channel: link.label.toLowerCase() }}
+                  analyticsKey={`contact-channel-${link.label.toLowerCase()}`}
                 >
                   {link.label}
                 </ButtonLink>

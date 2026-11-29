@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { NewsletterSection } from "@/components/newsletter/newsletter-section";
 import { ProductCard } from "@/components/products/product-card";
 import { ProjectCard } from "@/components/projects/project-card";
 import { StoreProductCard } from "@/components/store/store-product-card";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { formatArticleDisplayDate } from "@/lib/article-dates";
+import { getArticleHref } from "@/lib/articles";
 import { getContentRepository } from "@/lib/content-repository";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { buildAbsoluteUrl, normalizeSiteUrl } from "@/lib/site-url";
@@ -273,31 +276,61 @@ export default async function HomePage() {
               </ButtonLink>
             </div>
             <div className="grid gap-6 lg:grid-cols-3">
-              {articles.slice(0, 3).map((article) => (
-                <article key={article.title} className="grid-card flex h-full flex-col gap-4">
-                  <div className="mono-label flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-                    <span>{article.platform}</span>
-                    <span>·</span>
-                    <span>{article.publishedAt}</span>
-                  </div>
-                  <h3 className="text-xl font-semibold tracking-tight">{article.title}</h3>
-                  <p className="text-sm leading-7 text-neutral-600 dark:text-neutral-300">
-                    {article.description}
-                  </p>
-                  <div className="mt-auto pt-2">
-                    <Link
-                      href={article.externalUrl || "/articles"}
-                      className="text-sm font-medium underline decoration-neutral-300 underline-offset-4 dark:decoration-neutral-700"
-                    >
-                      Read article →
-                    </Link>
-                  </div>
-                </article>
-              ))}
+              {articles.slice(0, 3).map((article) => {
+                const href = getArticleHref(article);
+                const isExternal = article.articleType === "external";
+                return (
+                  <article key={article.slug} className="grid-card flex h-full flex-col gap-4">
+                    <div className="mono-label flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                      <span>{article.category}</span>
+                      <span>·</span>
+                      <time dateTime={article.publishedAt}>
+                        {formatArticleDisplayDate(article.publishedAt, "short")}
+                      </time>
+                      {article.readingTimeMinutes ? (
+                        <>
+                          <span>·</span>
+                          <span>{article.readingTimeMinutes} min read</span>
+                        </>
+                      ) : null}
+                    </div>
+                    <h3 className="article-heading-balance text-xl font-semibold tracking-tight">
+                      {article.title}
+                    </h3>
+                    <p className="article-body-pretty text-sm leading-7 text-neutral-600 dark:text-neutral-300">
+                      {article.description}
+                    </p>
+                    <div className="mt-auto pt-2">
+                      {isExternal ? (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-medium underline decoration-neutral-300 underline-offset-4 dark:decoration-neutral-700"
+                        >
+                          Read on {article.platform} ↗
+                        </a>
+                      ) : (
+                        <Link
+                          href={href}
+                          className="text-sm font-medium underline decoration-neutral-300 underline-offset-4 dark:decoration-neutral-700"
+                        >
+                          Read article →
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
       ) : null}
+
+      {/* Newsletter Section (Rendered ONLY when a verified newsletter URL is configured) */}
+      <div className="page-shell pb-16 sm:pb-24 empty:hidden">
+        <NewsletterSection placement="homepage" />
+      </div>
 
       {/* 6. Selected Engineering Experience */}
       <section id="engineering" className="section-space pt-0">
@@ -370,8 +403,21 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <ButtonLink href="/contact">Get in Touch</ButtonLink>
-              <ButtonLink href="/services" variant="secondary">
+              <ButtonLink
+                href="/contact"
+                analyticsEvent="contact_click"
+                analyticsProps={{ placement: "homepage_cta" }}
+                analyticsKey="home-contact-cta"
+              >
+                Get in Touch
+              </ButtonLink>
+              <ButtonLink
+                href="/services"
+                variant="secondary"
+                analyticsEvent="consulting_inquiry"
+                analyticsProps={{ track: "homepage_services" }}
+                analyticsKey="home-services-cta"
+              >
                 How I Can Help
               </ButtonLink>
               {validSocialLinks

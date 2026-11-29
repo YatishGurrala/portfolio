@@ -7,6 +7,8 @@ const ecosystemLinks = [
   { label: "Products", href: "/products" },
   { label: "Store", href: "/store" },
   { label: "Articles", href: "/articles" },
+  { label: "RSS Feed", href: "/rss.xml" },
+  { label: "JSON Feed", href: "/feed.json" },
 ];
 
 const professionalLinks = [

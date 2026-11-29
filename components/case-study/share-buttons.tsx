@@ -1,11 +1,17 @@
 "use client";
 
+import { useState } from "react";
+
+import { trackAnalyticsEvent } from "@/lib/analytics-client";
+
 interface ShareButtonsProps {
   title: string;
   url: string;
+  contentSlug?: string;
 }
 
-export function ShareButtons({ title, url }: ShareButtonsProps) {
+export function ShareButtons({ title, url, contentSlug }: ShareButtonsProps) {
+  const [copied, setCopied] = useState(false);
   const canonicalUrl = url.trim();
   const encodedUrl = encodeURIComponent(canonicalUrl);
   const encodedTitle = encodeURIComponent(title);
@@ -15,12 +21,26 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
     borderColor: "var(--button-secondary-border)",
   };
 
+  const trackShare = (channel: "linkedin" | "x" | "copy_link") => {
+    trackAnalyticsEvent(
+      "case_study_share",
+      {
+        channel,
+        ...(contentSlug ? { slug: contentSlug } : {}),
+      },
+      { clickKey: `share-${channel}-${contentSlug || canonicalUrl}` }
+    );
+  };
+
   const copyLink = async () => {
     if (!canonicalUrl) {
       return;
     }
 
     await navigator.clipboard.writeText(canonicalUrl);
+    trackShare("copy_link");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -30,7 +50,8 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         style={secondaryStyle}
         href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
+        onClick={() => trackShare("linkedin")}
       >
         Share on LinkedIn
       </a>
@@ -39,7 +60,8 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         style={secondaryStyle}
         href={`https://x.com/intent/post?url=${encodedUrl}&text=${encodedTitle}`}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
+        onClick={() => trackShare("x")}
       >
         Share on X
       </a>
@@ -49,7 +71,7 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         style={secondaryStyle}
         onClick={copyLink}
       >
-        Copy link
+        {copied ? "Link copied" : "Copy link"}
       </button>
     </div>
   );

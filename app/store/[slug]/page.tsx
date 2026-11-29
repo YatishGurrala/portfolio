@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageViewTracker } from "@/components/analytics/page-view-tracker";
 import { DigitalCover } from "@/components/store/digital-cover";
 import { ButtonLink } from "@/components/ui/button-link";
 import {
@@ -87,6 +88,7 @@ export default async function StoreItemPage({ params }: StoreItemPageProps) {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(productSchema) }}
         />
       ) : null}
+      <PageViewTracker event="store_item_view" slug={item.slug} category={item.format} />
 
       <section className="section-space">
         <div className="page-shell space-y-10">
@@ -111,7 +113,17 @@ export default async function StoreItemPage({ params }: StoreItemPageProps) {
 
               <div className="flex flex-wrap gap-3">
                 {safeCheckoutUrl ? (
-                  <ButtonLink href={safeCheckoutUrl} external>
+                  <ButtonLink
+                    href={safeCheckoutUrl}
+                    external
+                    referralCampaign="store_checkout"
+                    analyticsEvent="checkout_click"
+                    analyticsProps={{
+                      slug: item.slug,
+                      provider: item.checkoutProvider || "external",
+                    }}
+                    analyticsKey={`checkout-${item.slug}`}
+                  >
                     Purchase ({formattedPrice})
                   </ButtonLink>
                 ) : null}

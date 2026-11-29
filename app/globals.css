@@ -142,4 +142,42 @@ a {
     border-color: var(--surface-border);
     @apply rounded-[1.75rem] border p-6 shadow-[0_18px_55px_-40px_rgba(20,20,19,0.28)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_65px_-36px_rgba(20,20,19,0.34)];
   }
+
+  .article-prose {
+    max-width: 65ch;
+    overflow-wrap: break-word;
+  }
+
+  .article-heading-balance {
+    text-wrap: balance;
+  }
+
+  .article-body-pretty {
+    text-wrap: pretty;
+  }
+
+  .article-toc-nav {
+    scroll-target-group: auto;
+  }
+
+  .article-toc-link {
+    border-left: 2px solid transparent;
+  }
+
+  .article-toc-link:is(.target-current, [aria-current="true"]) {
+    color: var(--foreground);
+    border-left-color: var(--foreground);
+    font-weight: 600;
+  }
+}
+
+/* Shiki dual light/dark syntax highlighting tokens */
+code[data-theme*=" "],
+code[data-theme*=" "] span {
+  color: var(--shiki-light);
+}
+
+.dark code[data-theme*=" "],
+.dark code[data-theme*=" "] span {
+  color: var(--shiki-dark);
 }
