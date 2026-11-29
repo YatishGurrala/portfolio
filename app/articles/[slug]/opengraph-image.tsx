@@ -11,7 +11,9 @@ export const contentType = OG_CONTENT_TYPE;
 export async function generateStaticParams() {
   const repository = await getContentRepository();
   const articles = await repository.getPublishedArticles();
-  return articles.filter(isPublishedNativeArticle).map((article) => ({ slug: article.slug }));
+  return articles
+    .filter((article) => isPublishedNativeArticle(article))
+    .map((article) => ({ slug: article.slug }));
 }
 
 export default async function ArticleOpenGraphImage({

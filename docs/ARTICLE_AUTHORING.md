@@ -69,7 +69,28 @@ syndicationTargets:
 - **GitHub Flavored Markdown:** Tables, task lists, strikethrough, and blockquotes work out of the box.
 - **Responsive images:** Standard Markdown images `![Caption text](/images/...)` render with lazy loading and captions.
 
-## 5. Canonical Ownership & Syndication Policy
+## 5. Local Draft & Scheduled Article Preview
+
+You can visually review any draft (`publicationStatus: "draft"`) or future-scheduled article (`publishedAt` set to a future `YYYY-MM-DD` date) locally without publishing it:
+
+```bash
+npm run dev:drafts
+```
+
+Then open:
+
+```text
+http://localhost:3000/articles/preview/<slug>
+```
+
+For example: `http://localhost:3000/articles/preview/ai-makes-building-easier`
+
+Safety guarantees:
+- `/articles/preview/[slug]` is strictly gated to `NODE_ENV=development` + `ENABLE_LOCAL_DRAFT_PREVIEW=true` (and always disabled when `VERCEL_ENV=production`).
+- Production and Vercel Preview builds always return `404` for `/articles/preview/[slug]`.
+- Drafts and future-scheduled articles never appear in `/articles`, `/articles/[slug]`, `/articles/[slug]/opengraph-image`, `/rss.xml`, `/feed.json`, `/sitemap.xml`, static HTML, or client JavaScript bundles.
+
+## 6. Canonical Ownership & Syndication Policy
 
 1. Publish new essays natively on `yatish.io/articles/<slug>` first (`articleType: "native"`, leave `canonicalUrl` unset so it defaults to `https://yatish.io/articles/<slug>`).
 2. Republish or adapt excerpts on LinkedIn, X, and Substack linking back to the canonical `yatish.io` URL (or setting canonical URL in Substack/Medium where supported).

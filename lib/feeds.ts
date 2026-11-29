@@ -88,7 +88,7 @@ export function buildRssXml(
 ): string {
   const siteUrl = normalizeSiteUrl(site.siteUrl);
   const feedUrl = buildAbsoluteUrl("/rss.xml", siteUrl);
-  const published = articles.filter(isPublishedArticle);
+  const published = articles.filter((article) => isPublishedArticle(article));
   const lastBuildDate =
     published.length > 0
       ? toRfc822Date(published[0].updatedAt || published[0].publishedAt)
@@ -150,7 +150,7 @@ export function buildJsonFeed(
 ): JsonFeedDocument {
   const siteUrl = normalizeSiteUrl(site.siteUrl);
   const feedUrl = buildAbsoluteUrl("/feed.json", siteUrl);
-  const published = articles.filter(isPublishedArticle);
+  const published = articles.filter((article) => isPublishedArticle(article));
 
   return {
     version: "https://jsonfeed.org/version/1.1",

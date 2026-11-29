@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import { contentPillarNames } from "../data/categories";
 import { resolveNewsletterConfig } from "../data/newsletter";
@@ -19,14 +20,17 @@ import {
 import {
   compareArticleDatesDesc,
   formatArticleDisplayDate,
+  isFutureCalendarDate,
   normalizeCalendarDate,
   parseArticleDate,
   toIsoUtcTimestamp,
   toRfc822Date,
 } from "./article-dates";
 import {
+  canPreviewDraftArticles,
   extractArticleToc,
   filterArticles,
+  getArticleForLocalPreview,
   getAvailableArticleCategories,
   getAvailableArticleTags,
   getPublishedArticlesFromDirectory,
@@ -36,10 +40,12 @@ import {
   parseMdxArticleSource,
   resolveAdjacentNativeArticles,
   resolveArticleCanonicalUrl,
+  resolveRelatedArticles,
   resolveRelatedProducts,
   validateArticleFrontmatter,
 } from "./articles";
 import { buildJsonFeed, buildRssXml, escapeXml } from "./feeds";
+import { parseStrictFrontmatter } from "./frontmatter";
 
 // Mock 'server-only' for Node CJS/tsx test runtime
 const serverOnlyPath = require.resolve("server-only");
@@ -71,8 +77,8 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
         slug: "shipping-calm-software",
         description: "Practical notes on building durable products.",
         category: "Product Building",
-        publishedAt: "2026-12-01",
-        updatedAt: "2026-12-03",
+        publishedAt: "2026-11-20",
+        updatedAt: "2026-11-25",
         publicationStatus: "published",
         tags: ["Product Building", "SaaS"],
         relatedProductSlugs: ["citegpt"],
@@ -82,8 +88,8 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
 
     assert.equal(valid.slug, "shipping-calm-software");
     assert.equal(valid.author, "Yatish Gurrala");
-    assert.equal(valid.publishedAt, "2026-12-01");
-    assert.equal(valid.updatedAt, "2026-12-03");
+    assert.equal(valid.publishedAt, "2026-11-20");
+    assert.equal(valid.updatedAt, "2026-11-25");
     assert.equal(valid.articleType, "native");
 
     // Missing title throws
@@ -92,7 +98,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
         {
           description: "Desc",
           category: "Product Building",
-          publishedAt: "2026-12-01",
+          publishedAt: "2026-11-20",
           publicationStatus: "draft",
         },
         "bad-slug"
@@ -107,7 +113,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
           slug: "Not Valid Slug!",
           description: "Desc",
           category: "Product Building",
-          publishedAt: "2026-12-01",
+          publishedAt: "2026-11-20",
           publicationStatus: "draft",
         },
         "fallback"
@@ -121,7 +127,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
           title: "Test",
           description: "Desc",
           category: "Product Building",
-          publishedAt: "2026-12-01",
+          publishedAt: "2026-11-20",
           publicationStatus: "scheduled",
         },
         "test-slug"
@@ -135,7 +141,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
           title: "Test",
           description: "Desc",
           category: "Product Building",
-          publishedAt: "2026-12-01",
+          publishedAt: "2026-11-20",
           publicationStatus: "published",
           articleType: "external",
           externalUrl: "javascript:alert(1)",
@@ -148,7 +154,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     // Published native article with empty body throws
     assert.throws(() =>
       parseMdxArticleSource(
-        `---\ntitle: "Empty"\ndescription: "Desc"\ncategory: "Product Building"\npublishedAt: "2026-12-01"\npublicationStatus: "published"\ntags: ["AI"]\n---\n\n   \n`,
+        `---\ntitle: "Empty"\ndescription: "Desc"\ncategory: "Product Building"\npublishedAt: "2026-11-20"\npublicationStatus: "published"\ntags: ["AI"]\n---\n\n   \n`,
         "empty.mdx"
       )
     );
@@ -157,7 +163,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
   await suite.test("2. Duplicate slug detection fails loudly across files and merged sources", () => {
     const dir = createTempDir("yatish-dup-slug-");
     try {
-      const mdx = `---\ntitle: "First"\nslug: "shared-slug"\ndescription: "Desc"\ncategory: "Product Building"\npublishedAt: "2026-12-01"\npublicationStatus: "draft"\ntags: ["AI"]\n---\n\nBody text.\n`;
+      const mdx = `---\ntitle: "First"\nslug: "shared-slug"\ndescription: "Desc"\ncategory: "Product Building"\npublishedAt: "2026-11-20"\npublicationStatus: "draft"\ntags: ["AI"]\n---\n\nBody text.\n`;
       fs.writeFileSync(path.join(dir, "a.mdx"), mdx, "utf-8");
       fs.writeFileSync(path.join(dir, "b.mdx"), mdx, "utf-8");
 
@@ -176,29 +182,34 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     }
   });
 
-  await suite.test("3. Draft and archived articles are excluded from public routes, feeds, and repository", async () => {
+  await suite.test("3. Draft, archived, and future-scheduled articles are excluded from public routes, feeds, and repository", async () => {
     const dir = createTempDir("yatish-drafts-");
     try {
       fs.writeFileSync(
         path.join(dir, "draft-one.mdx"),
-        `---\ntitle: "Secret Draft"\ndescription: "Not approved"\ncategory: "Product Building"\npublishedAt: "2026-12-02"\npublicationStatus: "draft"\ntags: ["Draft"]\n---\n\n## Draft Heading\n\nWork in progress.\n`,
+        `---\ntitle: "Secret Draft"\ndescription: "Not approved"\ncategory: "Product Building"\npublishedAt: "2026-11-20"\npublicationStatus: "draft"\ntags: ["Draft"]\n---\n\n## Draft Heading\n\nWork in progress.\n`,
         "utf-8"
       );
       fs.writeFileSync(
         path.join(dir, "archived-one.mdx"),
-        `---\ntitle: "Old Archived"\ndescription: "Archived"\ncategory: "Product Building"\npublishedAt: "2026-11-01"\npublicationStatus: "archived"\ntags: ["Old"]\n---\n\nArchived text.\n`,
+        `---\ntitle: "Old Archived"\ndescription: "Archived"\ncategory: "Product Building"\npublishedAt: "2026-10-01"\npublicationStatus: "archived"\ntags: ["Old"]\n---\n\nArchived text.\n`,
+        "utf-8"
+      );
+      fs.writeFileSync(
+        path.join(dir, "scheduled-future.mdx"),
+        `---\ntitle: "Future Scheduled"\ndescription: "Should stay hidden until release date"\ncategory: "Product Building"\npublishedAt: "2099-01-15"\npublicationStatus: "published"\ntags: ["Future"]\n---\n\n## Upcoming\n\nNot yet live.\n`,
         "utf-8"
       );
       fs.writeFileSync(
         path.join(dir, "live-one.mdx"),
-        `---\ntitle: "Approved Live Essay"\ndescription: "Public essay"\ncategory: "Life, Mind & Human Behavior"\npublishedAt: "2026-12-01"\npublicationStatus: "published"\ntags: ["Systems", "Discipline"]\n---\n\n## First Section\n\nReal approved content with enough words to compute reading time.\n`,
+        `---\ntitle: "Approved Live Essay"\ndescription: "Public essay"\ncategory: "Life, Mind & Human Behavior"\npublishedAt: "2026-11-25"\npublicationStatus: "published"\ntags: ["Systems", "Discipline"]\n---\n\n## First Section\n\nReal approved content with enough words to compute reading time.\n`,
         "utf-8"
       );
 
       const all = loadAllArticlesFromDirectory(dir);
-      assert.equal(all.length, 3);
+      assert.equal(all.length, 4);
 
-      const published = getPublishedArticlesFromDirectory(dir);
+      const published = getPublishedArticlesFromDirectory(dir, "2026-11-29");
       assert.deepEqual(
         published.map((a) => a.slug),
         ["live-one"]
@@ -214,17 +225,21 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     }
   });
 
-  await suite.test("4. Calendar publication date handling avoids timezone drift and rejects invalid dates", () => {
+  await suite.test("4. Calendar publication date handling avoids timezone drift, detects future dates, and rejects invalid dates", () => {
     assert.deepEqual(parseArticleDate("2026-11-29"), { year: 2026, month: 11, day: 29 });
     assert.equal(normalizeCalendarDate("2026-11-29"), "2026-11-29");
     assert.equal(parseArticleDate("2026-02-30"), null);
     assert.equal(parseArticleDate("not-a-date"), null);
 
+    assert.equal(isFutureCalendarDate("2026-12-01", "2026-11-29"), true);
+    assert.equal(isFutureCalendarDate("2026-11-29", "2026-11-29"), false);
+    assert.equal(isFutureCalendarDate("2026-11-28", "2026-11-29"), false);
+
     assert.equal(formatArticleDisplayDate("2026-11-29", "long"), "November 29, 2026");
     assert.equal(formatArticleDisplayDate("2026-11-29", "short"), "Nov 29, 2026");
     assert.equal(toIsoUtcTimestamp("2026-11-29"), "2026-11-29T00:00:00.000Z");
     assert.equal(toRfc822Date("2026-11-29"), "Sun, 29 Nov 2026 00:00:00 GMT");
-    assert.ok(compareArticleDatesDesc("2026-12-05", "2026-11-29") < 0);
+    assert.ok(compareArticleDatesDesc("2026-11-29", "2026-11-20") < 0);
   });
 
   await suite.test("5. Category and tag filtering supports all 5 pillars plus extensible categories", () => {
@@ -238,15 +253,15 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
 
     const fixture: Article[] = [
       parseMdxArticleSource(
-        `---\ntitle: "AI Systems"\ndescription: "Eng"\ncategory: "Software Engineering & AI"\npublishedAt: "2026-12-03"\npublicationStatus: "published"\ntags: ["AI", "Architecture"]\n---\n\n## Intro\n\nText.\n`,
+        `---\ntitle: "AI Systems"\ndescription: "Eng"\ncategory: "Software Engineering & AI"\npublishedAt: "2026-11-28"\npublicationStatus: "published"\ntags: ["AI", "Architecture"]\n---\n\n## Intro\n\nText.\n`,
         "ai-systems.mdx"
       ),
       parseMdxArticleSource(
-        `---\ntitle: "Habit Loops"\ndescription: "Mind"\ncategory: "Life, Mind & Human Behavior"\npublishedAt: "2026-12-02"\npublicationStatus: "published"\ntags: ["Discipline", "Systems"]\n---\n\n## Habits\n\nText.\n`,
+        `---\ntitle: "Habit Loops"\ndescription: "Mind"\ncategory: "Life, Mind & Human Behavior"\npublishedAt: "2026-11-24"\npublicationStatus: "published"\ntags: ["Discipline", "Systems"]\n---\n\n## Habits\n\nText.\n`,
         "habit-loops.mdx"
       ),
       parseMdxArticleSource(
-        `---\ntitle: "Book Notes"\ndescription: "Custom"\ncategory: "Reading & Synthesis"\npublishedAt: "2026-12-01"\npublicationStatus: "published"\ntags: ["Books", "Systems"]\n---\n\n## Notes\n\nText.\n`,
+        `---\ntitle: "Book Notes"\ndescription: "Custom"\ncategory: "Reading & Synthesis"\npublishedAt: "2026-11-20"\npublicationStatus: "published"\ntags: ["Books", "Systems"]\n---\n\n## Notes\n\nText.\n`,
         "book-notes.mdx"
       ),
     ];
@@ -279,7 +294,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
 
   await suite.test("6. Canonical URL behavior preserves yatish.io ownership and handles overrides & external links", () => {
     const nativeArticle = parseMdxArticleSource(
-      `---\ntitle: "Native"\ndescription: "Desc"\ncategory: "Product Building"\npublishedAt: "2026-12-01"\npublicationStatus: "published"\ntags: ["AI"]\n---\n\nBody.\n`,
+      `---\ntitle: "Native"\ndescription: "Desc"\ncategory: "Product Building"\npublishedAt: "2026-11-20"\npublicationStatus: "published"\ntags: ["AI"]\n---\n\nBody.\n`,
       "native-essay.mdx"
     );
     assert.equal(
@@ -288,7 +303,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     );
 
     const syndicatedWithOverride = parseMdxArticleSource(
-      `---\ntitle: "Guest Post"\ndescription: "Desc"\ncategory: "Entrepreneurship & Growth"\npublishedAt: "2026-12-01"\npublicationStatus: "published"\ncanonicalUrl: "https://partner.example.com/guest-post"\ntags: ["Growth"]\n---\n\nBody.\n`,
+      `---\ntitle: "Guest Post"\ndescription: "Desc"\ncategory: "Entrepreneurship & Growth"\npublishedAt: "2026-11-20"\npublicationStatus: "published"\ncanonicalUrl: "https://partner.example.com/guest-post"\ntags: ["Growth"]\n---\n\nBody.\n`,
       "guest-post.mdx"
     );
     assert.equal(
@@ -297,7 +312,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     );
 
     const externalArticle = parseMdxArticleSource(
-      `---\ntitle: "LinkedIn Post"\ndescription: "Desc"\narticleType: "external"\nplatform: "LinkedIn"\nexternalUrl: "https://www.linkedin.com/pulse/example-post"\ncategory: "Career & Professional Growth"\npublishedAt: "2026-12-01"\npublicationStatus: "published"\ntags: ["Career"]\n---\n`,
+      `---\ntitle: "LinkedIn Post"\ndescription: "Desc"\narticleType: "external"\nplatform: "LinkedIn"\nexternalUrl: "https://www.linkedin.com/pulse/example-post"\ncategory: "Career & Professional Growth"\npublishedAt: "2026-11-20"\npublicationStatus: "published"\ntags: ["Career"]\n---\n`,
       "linkedin-post.mdx"
     );
     assert.equal(
@@ -307,39 +322,48 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     assert.equal(isPublishedNativeArticle(externalArticle), false);
   });
 
-  await suite.test("7. RSS 2.0 XML escapes entities, uses absolute URLs, and excludes drafts", () => {
+  await suite.test("7. RSS 2.0 XML escapes entities, uses absolute URLs, and excludes drafts & future posts", () => {
     const published = parseMdxArticleSource(
-      `---\ntitle: "AI & Systems <2026>"\ndescription: "Notes on 'clarity' & \\"focus\\"."\ncategory: "Software Engineering & AI"\npublishedAt: "2026-12-01"\npublicationStatus: "published"\ntags: ["AI & ML", "Systems"]\n---\n\nBody text.\n`,
+      `---\ntitle: "AI & Systems <2026>"\ndescription: "Notes on 'clarity' & \\"focus\\"."\ncategory: "Software Engineering & AI"\npublishedAt: "2026-11-20"\npublicationStatus: "published"\ntags: ["AI & ML", "Systems"]\n---\n\nBody text.\n`,
       "ai-and-systems.mdx"
     );
     const draft = parseMdxArticleSource(
-      `---\ntitle: "Unpublished Secret"\ndescription: "Should never appear"\ncategory: "Product Building"\npublishedAt: "2026-12-02"\npublicationStatus: "draft"\ntags: ["Draft"]\n---\n\nHidden.\n`,
+      `---\ntitle: "Unpublished Secret"\ndescription: "Should never appear"\ncategory: "Product Building"\npublishedAt: "2026-11-20"\npublicationStatus: "draft"\ntags: ["Draft"]\n---\n\nHidden.\n`,
       "unpublished-secret.mdx"
+    );
+    const futureScheduled = parseMdxArticleSource(
+      `---\ntitle: "Future Release"\ndescription: "Not live yet"\ncategory: "Product Building"\npublishedAt: "2099-05-01"\npublicationStatus: "published"\ntags: ["Future"]\n---\n\nHidden.\n`,
+      "future-release.mdx"
     );
 
     assert.equal(escapeXml(`A & <B> "C" 'D'`), "A &amp; &lt;B&gt; &quot;C&quot; &apos;D&apos;");
 
-    const xml = buildRssXml([published, draft], sampleSiteContext);
+    const xml = buildRssXml([published, draft, futureScheduled], sampleSiteContext);
     assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
     assert.ok(xml.includes('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">'));
     assert.ok(xml.includes('href="https://yatish.io/rss.xml"'));
     assert.ok(xml.includes("<title>AI &amp; Systems &lt;2026&gt;</title>"));
-    assert.ok(xml.includes("<guid isPermaLink=\"true\">https://yatish.io/articles/ai-and-systems</guid>"));
-    assert.ok(xml.includes("<pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>"));
+    assert.ok(xml.includes('<guid isPermaLink="true">https://yatish.io/articles/ai-and-systems</guid>'));
+    assert.ok(xml.includes("<pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>"));
     assert.ok(!xml.includes("Unpublished Secret"), "Draft must never appear in RSS XML");
+    assert.ok(!xml.includes("Future Release"), "Future-scheduled article must never appear in RSS XML");
   });
 
-  await suite.test("8. JSON Feed 1.1 includes stable IDs, content hash, related products, and excludes drafts", () => {
+  await suite.test("8. JSON Feed 1.1 includes stable IDs, content hash, related products, and excludes drafts & future posts", () => {
     const published = parseMdxArticleSource(
-      `---\ntitle: "Grounded RAG in Production"\ndescription: "How CiteGPT keeps answers factual."\ncategory: "Software Engineering & AI"\npublishedAt: "2026-12-01"\nupdatedAt: "2026-12-04"\npublicationStatus: "published"\ntags: ["RAG", "PostgreSQL"]\nrelatedProductSlugs: ["citegpt", "nonexistent-product"]\nsyndicationTargets: ["LinkedIn", "X", "Substack"]\n---\n\n## Architecture\n\nDetails.\n`,
+      `---\ntitle: "Grounded RAG in Production"\ndescription: "How CiteGPT keeps answers factual."\ncategory: "Software Engineering & AI"\npublishedAt: "2026-11-20"\nupdatedAt: "2026-11-25"\npublicationStatus: "published"\ntags: ["RAG", "PostgreSQL"]\nrelatedProductSlugs: ["citegpt", "nonexistent-product"]\nsyndicationTargets: ["LinkedIn", "X", "Substack"]\n---\n\n## Architecture\n\nDetails.\n`,
       "grounded-rag.mdx"
     );
     const draft = parseMdxArticleSource(
-      `---\ntitle: "Hidden Draft"\ndescription: "Draft"\ncategory: "Product Building"\npublishedAt: "2026-12-05"\npublicationStatus: "draft"\ntags: ["Draft"]\n---\n\nHidden.\n`,
+      `---\ntitle: "Hidden Draft"\ndescription: "Draft"\ncategory: "Product Building"\npublishedAt: "2026-11-20"\npublicationStatus: "draft"\ntags: ["Draft"]\n---\n\nHidden.\n`,
       "hidden-draft.mdx"
     );
+    const futureScheduled = parseMdxArticleSource(
+      `---\ntitle: "Future Scheduled Post"\ndescription: "Future"\ncategory: "Product Building"\npublishedAt: "2099-05-01"\npublicationStatus: "published"\ntags: ["Future"]\n---\n\nFuture.\n`,
+      "future-scheduled.mdx"
+    );
 
-    const feed = buildJsonFeed([published, draft], sampleSiteContext, products);
+    const feed = buildJsonFeed([published, draft, futureScheduled], sampleSiteContext, products);
     assert.equal(feed.version, "https://jsonfeed.org/version/1.1");
     assert.equal(feed.home_page_url, "https://yatish.io");
     assert.equal(feed.feed_url, "https://yatish.io/feed.json");
@@ -348,8 +372,8 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     const item = feed.items[0];
     assert.equal(item.id, "https://yatish.io/articles/grounded-rag");
     assert.equal(item.url, "https://yatish.io/articles/grounded-rag");
-    assert.equal(item.date_published, "2026-12-01T00:00:00.000Z");
-    assert.equal(item.date_modified, "2026-12-04T00:00:00.000Z");
+    assert.equal(item.date_published, "2026-11-20T00:00:00.000Z");
+    assert.equal(item.date_modified, "2026-11-25T00:00:00.000Z");
     assert.equal(item._yatish.slug, "grounded-rag");
     assert.equal(item._yatish.category, "Software Engineering & AI");
     assert.equal(item._yatish.content_hash.length, 16);
@@ -394,6 +418,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
 
     assert.equal(urls.length, 17);
     assert.ok(!urls.some((u: string) => u.includes("ai-makes-building-easier")));
+    assert.ok(!urls.some((u: string) => u.includes("/articles/preview")));
     assert.ok(!urls.some((u: string) => u.endsWith("/store")));
   });
 
@@ -432,7 +457,6 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
   });
 
   await suite.test("12. Analytics sanitization strips PII, enforces Pro 2-property limit, deduplicates, and preserves UTMs/fragments", () => {
-    // Opt-in gating defaults to off
     assert.equal(isVercelAnalyticsEnabled({}), false);
     assert.equal(isVercelSpeedInsightsEnabled({}), false);
     assert.equal(isVercelAnalyticsEnabled({ NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS: "true" }), true);
@@ -441,7 +465,6 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
       true
     );
 
-    // PII stripping + 2-property cap
     const safe = sanitizeAnalyticsProperties({
       email: "user@example.com",
       name: "Jane Doe",
@@ -455,7 +478,6 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
       placement: "card",
     });
 
-    // Deduplication
     const deduper = new EventDeduplicator(800);
     assert.equal(deduper.shouldEmitOnce("article_view:test"), true);
     assert.equal(deduper.shouldEmitOnce("article_view:test"), false);
@@ -463,7 +485,6 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     assert.equal(deduper.shouldEmitClick("click:citegpt", 1400), false);
     assert.equal(deduper.shouldEmitClick("click:citegpt", 1900), true);
 
-    // Referral attribution preserves existing UTMs, query params, and #fragment
     assert.equal(
       appendReferralParams("https://citegpt.xyz/pricing?plan=pro#faq", {
         campaign: "product_card",
@@ -486,7 +507,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     assert.equal(rssRes.status, 200);
     assert.match(rssRes.headers.get("content-type") || "", /application\/rss\+xml/i);
     const rssBody = await rssRes.text();
-    assert.ok(rssBody.includes("<rss version=\"2.0\""));
+    assert.ok(rssBody.includes('<rss version="2.0"'));
     assert.ok(!rssBody.includes("ai-makes-building-easier"));
 
     const jsonGet = require("../app/feed.json/route").GET;
@@ -496,5 +517,192 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     const jsonBody = await jsonRes.json();
     assert.equal(jsonBody.version, "https://jsonfeed.org/version/1.1");
     assert.deepEqual(jsonBody.items, []);
+  });
+
+  await suite.test("14. Local draft preview gate stays strictly closed in production and opens only under dev:drafts", () => {
+    assert.equal(canPreviewDraftArticles({ NODE_ENV: "production", ENABLE_LOCAL_DRAFT_PREVIEW: "true" }), false);
+    assert.equal(
+      canPreviewDraftArticles({
+        NODE_ENV: "development",
+        VERCEL_ENV: "production",
+        ENABLE_LOCAL_DRAFT_PREVIEW: "true",
+      }),
+      false
+    );
+    assert.equal(canPreviewDraftArticles({ NODE_ENV: "development" }), false);
+    assert.equal(
+      canPreviewDraftArticles({ NODE_ENV: "development", ENABLE_LOCAL_DRAFT_PREVIEW: "true" }),
+      true
+    );
+
+    // Production env must never resolve the real draft in content/articles
+    assert.equal(
+      getArticleForLocalPreview("ai-makes-building-easier", undefined, {
+        NODE_ENV: "production",
+        ENABLE_LOCAL_DRAFT_PREVIEW: "true",
+      }),
+      null
+    );
+
+    // Local dev:drafts env cleanly resolves the starter draft for local visual review
+    const previewDraft = getArticleForLocalPreview("ai-makes-building-easier", undefined, {
+      NODE_ENV: "development",
+      ENABLE_LOCAL_DRAFT_PREVIEW: "true",
+    });
+    assert.ok(previewDraft);
+    assert.equal(previewDraft.publicationStatus, "draft");
+    assert.equal(previewDraft.slug, "ai-makes-building-easier");
+  });
+
+  await suite.test("15. Strict frontmatter parser handles escaping, dates, CRLF, and rejects malformed/dangerous YAML", () => {
+    // Rejects dangerous YAML tags
+    assert.throws(
+      () =>
+        parseStrictFrontmatter(
+          `---\ntitle: !!js/function "function(){ return 1; }"\n---\nBody`
+        ),
+      /Unsupported YAML tag/i
+    );
+    assert.throws(
+      () => parseStrictFrontmatter(`---\nitems: !!omap []\n---\nBody`),
+      /Unsupported YAML tag/i
+    );
+
+    // Rejects malformed syntax, orphan list items, and unterminated array strings
+    assert.throws(
+      () => parseStrictFrontmatter(`---\n  - orphan-item\n---\nBody`),
+      /Unexpected list item/i
+    );
+    assert.throws(
+      () => parseStrictFrontmatter(`---\nnot a valid line\n---\nBody`),
+      /Invalid frontmatter syntax/i
+    );
+    assert.throws(
+      () => parseStrictFrontmatter(`---\ntags: ["unterminated]\n---\nBody`),
+      /Unterminated string/i
+    );
+
+    // Handles BOM, CRLF, escaped quotes, colons, URLs with fragments, single quotes, empty arrays, and unquoted dates
+    const complex = [
+      "\uFEFF---",
+      'title: "Hello: \\"Quoted\\" & #NotAComment" # trailing comment',
+      "subtitle: 'It''s a single-quoted value'",
+      "publishedAt: 2026-11-29",
+      'canonicalUrl: "https://yatish.io/articles/test#section-1"',
+      "relatedResourceSlugs: []",
+      "tags:",
+      '  - "Product Building"',
+      "  - AI & ML",
+      "---",
+      "",
+      "Body content here.",
+    ].join("\r\n");
+
+    const parsed = parseStrictFrontmatter(complex);
+    assert.equal(parsed.data.title, 'Hello: "Quoted" & #NotAComment');
+    assert.equal(parsed.data.subtitle, "It's a single-quoted value");
+    assert.equal(parsed.data.publishedAt, "2026-11-29");
+    assert.equal(parsed.data.canonicalUrl, "https://yatish.io/articles/test#section-1");
+    assert.deepEqual(parsed.data.relatedResourceSlugs, []);
+    assert.deepEqual(parsed.data.tags, ["Product Building", "AI & ML"]);
+    assert.equal(parsed.content.trim(), "Body content here.");
+  });
+
+  await suite.test("16. Full published article lifecycle renders MDX, Shiki code blocks, TOC anchors, GFM tables, images, and related links using isolated fixtures", async () => {
+    const fixtureMdx = [
+      "---",
+      'title: "Systems Over Motivation in Product Engineering"',
+      'slug: "systems-over-motivation-fixture"',
+      'description: "Isolated fixture validating full MDX rendering, code highlighting, TOC anchors, tables, images, and related links."',
+      'category: "Life, Mind & Human Behavior"',
+      'publishedAt: "2026-11-20"',
+      'updatedAt: "2026-11-24"',
+      'publicationStatus: "published"',
+      'coverImage: "/images/projects/citegpt/cover.webp"',
+      'coverAlt: "CiteGPT interface preview"',
+      "tags:",
+      '  - "Systems"',
+      '  - "Product Building"',
+      "relatedProductSlugs:",
+      '  - "resumeloop-ai"',
+      '  - "citegpt"',
+      "syndicationTargets:",
+      '  - "LinkedIn"',
+      '  - "X"',
+      '  - "Substack"',
+      "---",
+      "",
+      "## Why Systems Beat Bursts",
+      "",
+      "Consistent shipping compounds faster than occasional bursts of intensity.",
+      "",
+      "> Discipline is choosing structure before energy fades.",
+      "",
+      "### Sample TypeScript Guard",
+      "",
+      "```ts",
+      "export function shouldPublish(status: string, isFuture: boolean): boolean {",
+      '  return status === "published" && !isFuture;',
+      "}",
+      "```",
+      "",
+      "| Pillar | Goal |",
+      "| --- | --- |",
+      "| Product Building | Validate before scaling |",
+      "| Systems | Ship every week |",
+      "",
+      "![CiteGPT live assistant](/images/projects/citegpt/cover.webp)",
+    ].join("\n");
+
+    const article = parseMdxArticleSource(fixtureMdx, "systems-over-motivation-fixture.mdx");
+    assert.equal(isPublishedNativeArticle(article, "2026-11-29"), true);
+    assert.deepEqual(article.toc, [
+      { id: "why-systems-beat-bursts", text: "Why Systems Beat Bursts", level: 2 },
+      { id: "sample-typescript-guard", text: "Sample TypeScript Guard", level: 3 },
+    ]);
+
+    const { renderTrustedMdx } = await import("./mdx");
+    const renderedElement = await renderTrustedMdx(article.mdxBody!);
+    const html = renderToStaticMarkup(renderedElement as any);
+
+    // Headings have matching TOC ids and tabindex="-1" for accessible anchor focus
+    assert.ok(html.includes('id="why-systems-beat-bursts"'));
+    assert.ok(html.includes('id="sample-typescript-guard"'));
+    assert.ok(html.includes('tabindex="-1"'));
+    // Shiki build-time dual-theme syntax highlighting tokens rendered
+    assert.ok(html.includes('data-language="ts"'));
+    assert.ok(html.includes("--shiki-light"));
+    assert.ok(html.includes("--shiki-dark"));
+    // GFM table, blockquote, and lazy-loaded image rendered
+    assert.ok(html.includes("<table"));
+    assert.ok(html.includes("<blockquote"));
+    assert.ok(html.includes('src="/images/projects/citegpt/cover.webp"'));
+    assert.ok(html.includes('loading="lazy"'));
+
+    // Related products & articles resolution
+    const relatedProducts = resolveRelatedProducts(article, products);
+    assert.deepEqual(
+      relatedProducts.map((p) => p.slug),
+      ["resumeloop-ai", "citegpt"]
+    );
+
+    const secondArticle = parseMdxArticleSource(
+      `---\ntitle: "Second Related"\ndescription: "Related"\ncategory: "Product Building"\npublishedAt: "2026-11-18"\npublicationStatus: "published"\ntags: ["Systems"]\n---\n\n## Intro\n\nBody.\n`,
+      "second-related.mdx"
+    );
+    const relatedArticles = resolveRelatedArticles(article, [article, secondArticle]);
+    assert.deepEqual(
+      relatedArticles.map((a) => a.slug),
+      ["second-related"]
+    );
+
+    // Feeds include the published fixture cleanly with content_hash & related_products
+    const rss = buildRssXml([article], sampleSiteContext);
+    assert.ok(rss.includes("https://yatish.io/articles/systems-over-motivation-fixture"));
+
+    const jsonFeed = buildJsonFeed([article], sampleSiteContext, products);
+    assert.equal(jsonFeed.items.length, 1);
+    assert.equal(jsonFeed.items[0].id, "https://yatish.io/articles/systems-over-motivation-fixture");
+    assert.equal(jsonFeed.items[0]._yatish.related_products.length, 2);
   });
 });

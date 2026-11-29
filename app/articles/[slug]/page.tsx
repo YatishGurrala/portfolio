@@ -32,7 +32,9 @@ interface ArticlePageProps {
 export async function generateStaticParams() {
   const repository = await getContentRepository();
   const articles = await repository.getPublishedArticles();
-  return articles.filter(isPublishedNativeArticle).map((article) => ({ slug: article.slug }));
+  return articles
+    .filter((article) => isPublishedNativeArticle(article))
+    .map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({ params }: ArticlePageProps) {

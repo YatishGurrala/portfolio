@@ -6,7 +6,12 @@ import type {
   Product,
   PublicationStatus,
 } from "@/data/types";
-import { compareArticleDatesDesc, normalizeCalendarDate } from "@/lib/article-dates";
+import {
+  compareArticleDatesDesc,
+  getTodayUtcCalendarDate,
+  isFutureCalendarDate,
+  normalizeCalendarDate,
+} from "@/lib/article-dates";
 import { buildAbsoluteUrl, normalizeSiteUrl } from "@/lib/site-url";
 import { sanitizeExternalHttpsUrl } from "@/lib/url-validation";
 
@@ -277,12 +282,21 @@ export function validateArticleFrontmatter(
   };
 }
 
-export function isPublishedArticle(article: Article): boolean {
-  return article.publicationStatus === "published";
+export function isPublishedArticle(
+  article: Article,
+  referenceDate: string = getTodayUtcCalendarDate()
+): boolean {
+  if (article.publicationStatus !== "published") {
+    return false;
+  }
+  return !isFutureCalendarDate(article.publishedAt, referenceDate);
 }
 
-export function isPublishedNativeArticle(article: Article): boolean {
-  return isPublishedArticle(article) && article.articleType === "native";
+export function isPublishedNativeArticle(
+  article: Article,
+  referenceDate: string = getTodayUtcCalendarDate()
+): boolean {
+  return isPublishedArticle(article, referenceDate) && article.articleType === "native";
 }
 
 export function mergePublishedArticles(
@@ -453,7 +467,7 @@ export function resolveAdjacentNativeArticles(
   slug: string,
   allPublished: readonly Article[]
 ): { previous: Article | null; next: Article | null } {
-  const nativeList = allPublished.filter(isPublishedNativeArticle);
+  const nativeList = allPublished.filter((article) => isPublishedNativeArticle(article));
   const index = nativeList.findIndex((article) => article.slug === slug);
   if (index === -1) {
     return { previous: null, next: null };

@@ -1,9 +1,6 @@
-import { compile, run } from "@mdx-js/mdx";
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import * as jsxRuntime from "react/jsx-runtime";
-import rehypePrettyCode from "rehype-pretty-code";
-import remarkGfm from "remark-gfm";
 
 import { slugifyHeading } from "@/lib/articles";
 import { sanitizeExternalHttpsUrl } from "@/lib/url-validation";
@@ -240,6 +237,13 @@ function createMdxComponents() {
  * with GitHub Flavored Markdown and build-time Shiki syntax highlighting.
  */
 export async function renderTrustedMdx(source: string): Promise<ReactNode> {
+  const [{ compile, run }, { default: remarkGfm }, { default: rehypePrettyCode }] =
+    await Promise.all([
+      import("@mdx-js/mdx"),
+      import("remark-gfm"),
+      import("rehype-pretty-code"),
+    ]);
+
   const compiled = await compile(source, {
     outputFormat: "function-body",
     remarkPlugins: [remarkGfm],

@@ -134,6 +134,35 @@ export function toRfc822Date(raw: string): string {
 }
 
 /**
+ * Returns today's calendar date (`YYYY-MM-DD`) in UTC for deterministic
+ * future-scheduled publication gating.
+ */
+export function getTodayUtcCalendarDate(now: Date = new Date()): string {
+  const yyyy = String(now.getUTCFullYear()).padStart(4, "0");
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(now.getUTCDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/**
+ * Returns true if the given calendar date is strictly in the future relative
+ * to `referenceDate` (default: today's UTC calendar date).
+ */
+export function isFutureCalendarDate(
+  raw: string,
+  referenceDate: string = getTodayUtcCalendarDate()
+): boolean {
+  const target = parseArticleDate(raw);
+  const ref = parseArticleDate(referenceDate);
+  if (!target || !ref) {
+    return false;
+  }
+  const targetMs = Date.UTC(target.year, target.month - 1, target.day);
+  const refMs = Date.UTC(ref.year, ref.month - 1, ref.day);
+  return targetMs > refMs;
+}
+
+/**
  * Sorts newest first using numeric UTC epoch milliseconds derived from calendar date parts.
  */
 export function compareArticleDatesDesc(a: string, b: string): number {
