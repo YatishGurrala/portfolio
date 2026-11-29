@@ -61,7 +61,7 @@ function GalleryCard({ item }: { item: ProductMediaItem }) {
               loading="lazy"
               sizes="(min-width: 1024px) 520px, 100vw"
               onError={() => setFailed(true)}
-              className={`object-cover object-center ${item.darkSrc ? "dark:hidden" : ""}`}
+              className={`object-cover ${isConceptual ? "object-center" : "object-top"} ${item.darkSrc ? "dark:hidden" : ""}`}
             />
             {item.darkSrc ? (
               <Image
@@ -70,7 +70,7 @@ function GalleryCard({ item }: { item: ProductMediaItem }) {
                 fill
                 loading="lazy"
                 sizes="(min-width: 1024px) 520px, 100vw"
-                className="hidden object-cover object-center dark:block"
+                className={`hidden object-cover ${isConceptual ? "object-center" : "object-top"} dark:block`}
               />
             ) : null}
           </>

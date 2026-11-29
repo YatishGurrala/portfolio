@@ -169,7 +169,7 @@ export interface ProductMedia {
   coverSrc?: string;
   coverDarkSrc?: string;
   coverAlt?: string;
-  coverKind?: "desktop" | "mobile" | "conceptual";
+  coverKind?: "desktop" | "mobile" | "showcase" | "conceptual";
   /** True only when coverSrc is a verified screenshot or bespoke conceptual illustration. */
   hasRealCover?: boolean;
   demoVideoUrl?: string;

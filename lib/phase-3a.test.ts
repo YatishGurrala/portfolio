@@ -307,7 +307,7 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
     assert.ok(!first.url.endsWith(".svg"));
   });
 
-  await suite.test("11. Confidential enterprise case studies point to existing conceptual PNG assets and products avoid fake screenshots", () => {
+  await suite.test("11. Confidential enterprise visuals and verified product screenshots exist on disk", () => {
     const enterpriseSlugs = [
       "retail-pickup-application",
       "seller-management-application",
@@ -327,10 +327,65 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
     for (const product of products) {
       assert.ok(product.media, `Product ${product.slug} should define media metadata`);
       assert.equal(
-        product.media?.hasRealCover,
-        false,
-        `Product ${product.slug} must not claim a real cover screenshot before real screenshots are supplied`
+        product.media.hasRealCover,
+        true,
+        `Product ${product.slug} should have a verified real cover screenshot`
       );
+      assert.ok(product.media.coverSrc, `Product ${product.slug} missing coverSrc`);
+      assert.match(
+        product.media.coverSrc,
+        /\.(png|jpe?g|webp|avif)$/i,
+        `Product ${product.slug} coverSrc must be a raster image`
+      );
+      const coverPath = path.resolve("./public", product.media.coverSrc.replace(/^\/+/, ""));
+      assert.ok(fs.existsSync(coverPath), `Missing product cover on disk: ${coverPath}`);
+
+      if (product.media.logoSrc) {
+        const logoPath = path.resolve("./public", product.media.logoSrc.replace(/^\/+/, ""));
+        assert.ok(fs.existsSync(logoPath), `Missing product logo on disk: ${logoPath}`);
+      }
+
+      assert.ok(product.media.gallery.length >= 2, `Product ${product.slug} should include gallery visuals`);
+      for (const item of product.media.gallery) {
+        const galleryPath = path.resolve("./public", item.src.replace(/^\/+/, ""));
+        assert.ok(fs.existsSync(galleryPath), `Missing gallery asset on disk: ${galleryPath}`);
+        assert.equal(item.isRealScreenshot, true);
+      }
+    }
+
+    // Techbckp retains honest branded fallback until a real site screenshot is supplied
+    const techbckp = projects.find((p) => p.slug === "techbckp");
+    assert.ok(techbckp);
+    assert.ok(techbckp.thumbnail.endsWith(".svg"));
+  });
+
+  await suite.test("12. Project visual framing distinguishes real product screenshots from confidential conceptual art", () => {
+    const { buildProjectCardMedia } = require("../components/projects/project-card");
+
+    const citeGptMedia = buildProjectCardMedia(projects.find((p) => p.slug === "citegpt")!);
+    assert.equal(citeGptMedia.hasRealCover, true);
+    assert.equal(citeGptMedia.coverKind, "desktop");
+
+    const resumeLoopMedia = buildProjectCardMedia(projects.find((p) => p.slug === "resumeloop-ai")!);
+    assert.equal(resumeLoopMedia.hasRealCover, true);
+    assert.equal(resumeLoopMedia.coverKind, "showcase");
+
+    const calSnapMedia = buildProjectCardMedia(projects.find((p) => p.slug === "calsnap-ai")!);
+    assert.equal(calSnapMedia.hasRealCover, true);
+    assert.equal(calSnapMedia.coverKind, "mobile");
+
+    const techbckpMedia = buildProjectCardMedia(projects.find((p) => p.slug === "techbckp")!);
+    assert.equal(techbckpMedia.hasRealCover, false);
+    assert.equal(techbckpMedia.coverKind, undefined);
+
+    for (const slug of [
+      "retail-pickup-application",
+      "seller-management-application",
+      "proctoring-application-migration",
+    ]) {
+      const media = buildProjectCardMedia(projects.find((p) => p.slug === slug)!);
+      assert.equal(media.hasRealCover, true);
+      assert.equal(media.coverKind, "conceptual");
     }
   });
 });

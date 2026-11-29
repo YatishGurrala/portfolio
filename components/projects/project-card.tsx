@@ -9,10 +9,31 @@ interface ProjectCardProps {
   project: Project;
 }
 
-const PROJECT_ACCENTS: Record<string, { from: string; to: string; mark: string }> = {
-  citegpt: { from: "#6366f1", to: "#0ea5e9", mark: "CG" },
-  "resumeloop-ai": { from: "#10b981", to: "#0ea5e9", mark: "RL" },
-  "calsnap-ai": { from: "#f59e0b", to: "#10b981", mark: "CS" },
+const PROJECT_ACCENTS: Record<
+  string,
+  { from: string; to: string; mark: string; logoSrc?: string; coverKind?: ProductMedia["coverKind"] }
+> = {
+  citegpt: {
+    from: "#10b981",
+    to: "#0ea5e9",
+    mark: "CG",
+    logoSrc: "/images/projects/citegpt/logo.png",
+    coverKind: "desktop",
+  },
+  "resumeloop-ai": {
+    from: "#10b981",
+    to: "#0ea5e9",
+    mark: "RL",
+    logoSrc: "/images/projects/resumeloop-ai/logo.png",
+    coverKind: "showcase",
+  },
+  "calsnap-ai": {
+    from: "#f59e0b",
+    to: "#10b981",
+    mark: "CS",
+    logoSrc: "/images/projects/calsnap-ai/logo.png",
+    coverKind: "mobile",
+  },
   techbckp: { from: "#141413", to: "#64748b", mark: "TB" },
   "retail-pickup-application": { from: "#10b981", to: "#334155", mark: "RP" },
   "seller-management-application": { from: "#f59e0b", to: "#475569", mark: "SM" },
@@ -26,14 +47,25 @@ export function buildProjectCardMedia(project: Project): ProductMedia {
     mark: project.title.slice(0, 2).toUpperCase(),
   };
   const isRealRasterCover = /\.(png|jpe?g|webp|avif)$/i.test(project.thumbnail);
+  const isConceptual = project.confidentiality.status === "limited";
+  const resolvedKind: ProductMedia["coverKind"] = !isRealRasterCover
+    ? undefined
+    : isConceptual
+      ? "conceptual"
+      : palette.coverKind || (project.category === "Mobile Apps" ? "mobile" : "desktop");
 
   return {
+    logoSrc: palette.logoSrc,
     logoMark: palette.mark,
     accentFrom: palette.from,
     accentTo: palette.to,
     coverSrc: isRealRasterCover ? project.thumbnail : undefined,
-    coverAlt: `${project.title} conceptual architecture illustration`,
-    coverKind: isRealRasterCover ? "conceptual" : undefined,
+    coverAlt: isConceptual
+      ? `${project.title} conceptual architecture illustration`
+      : resolvedKind === "mobile"
+        ? `${project.title} mobile application screen`
+        : `${project.title} interface screenshot`,
+    coverKind: resolvedKind,
     hasRealCover: isRealRasterCover,
     gallery: [],
   };

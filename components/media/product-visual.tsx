@@ -126,7 +126,10 @@ export function ProductVisual({
           <>
             <Image
               src={media.coverSrc}
-              alt={media.coverAlt || `${title} conceptual visual`}
+              alt={
+                media.coverAlt ||
+                (isConceptual ? `${title} conceptual visual` : `${title} product showcase`)
+              }
               fill
               priority={priority}
               fetchPriority={priority ? "high" : undefined}
