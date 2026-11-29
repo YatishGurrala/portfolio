@@ -1,3 +1,26 @@
+export type PublicationStatus = "draft" | "published" | "archived";
+
+export type ProductCategory = "SaaS" | "Mobile Apps" | "Mini Apps" | "Developer Tools";
+
+export type ProductStatus =
+  | "live"
+  | "beta"
+  | "launch_preparation"
+  | "in_development"
+  | "archived";
+
+export type DigitalProductFormat =
+  | "Code Template"
+  | "SaaS Boilerplate"
+  | "Android Starter Kit"
+  | "Flutter Starter Kit"
+  | "Developer Resource"
+  | "Book & Guide"
+  | "Course"
+  | "Bundle";
+
+export type CheckoutProvider = "polar" | "lemonsqueezy" | "gumroad";
+
 export type ProjectCategory =
   | "AI and SaaS"
   | "Mobile Apps"
@@ -125,5 +148,51 @@ export interface WorkExperience {
   relatedProjectSlugs?: string[];
   confidentialitySafeName?: string;
   featured: boolean;
+}
+
+export interface Product {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  category: ProductCategory;
+  status: ProductStatus;
+  statusLabel: string;
+  publicationStatus: PublicationStatus;
+  featured: boolean;
+  thumbnail: string;
+  liveUrl?: string;
+  appStoreUrl?: string;
+  playStoreUrl?: string;
+  repositoryUrl?: string;
+  caseStudySlug?: string;
+  audience: string;
+  highlights: string[];
+  techStack: string[];
+  displayOrder: number;
+}
+
+export interface DigitalProduct {
+  slug: string;
+  title: string;
+  tagline: string;
+  description: string;
+  format: DigitalProductFormat;
+  publicationStatus: PublicationStatus;
+  featured: boolean;
+  /** Integer minor currency units (e.g., 4900 for $49.00 USD). Never floats. */
+  priceMinorUnits: number;
+  currency: "USD";
+  thumbnail: string;
+  checkoutProvider?: CheckoutProvider;
+  checkoutUrl?: string;
+  previewUrl?: string;
+  deliverables: string[];
+  compatibility: string[];
+  licenseName: string;
+  licenseSummary: string;
+  targetAudience: string[];
+  tags: string[];
+  displayOrder: number;
 }
 

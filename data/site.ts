@@ -4,26 +4,28 @@ import { buildAbsoluteUrl, resolveSiteUrl } from "@/lib/site-url";
 export const siteConfig = {
   name: "Yatish Gurrala",
   shortName: "Yatish",
-  siteName: "Yatish Gurrala Portfolio",
-  title: "Founder at ResumeLoopAI · Senior Mobile & Full-Stack Product Developer · AI-Assisted Engineering · Android, Kotlin, Next.js & SaaS",
+  siteName: "Yatish",
+  positioning: "Engineer · Founder · Creator",
+  headline: "I build software, products and digital businesses.",
+  title: "Yatish Gurrala — Engineer, Founder & Creator · Software, Products & Digital Businesses",
   description:
-    "Portfolio and case-study website for Yatish Gurrala — Founder at ResumeLoopAI and Senior Mobile & Full-Stack Product Developer. Experienced in Android, Kotlin, Next.js, and SaaS product engineering.",
+    "Personal brand, software products, engineering case studies, technical consulting, and digital resources by Yatish Gurrala — Senior Mobile & Full-Stack Product Engineer and Founder.",
   get siteUrl(): string {
     return resolveSiteUrl();
   },
-  discussProjectLabel: "Discuss a Project",
-  viewWorkLabel: "View My Work",
+  discussProjectLabel: "Contact",
+  viewWorkLabel: "Explore Products",
   roleSummary: [
-    "Founder & Full-Stack Developer",
-    "Senior Mobile Product Developer",
-    "AI-Assisted Engineer",
-    "Next.js & SaaS Builder",
+    "Engineer · Mobile & Full-Stack",
+    "Founder · AI & SaaS Products",
+    "Creator · Developer Resources",
+    "Advisor · Consulting & Techbckp",
   ],
   heroIndicators: [
-    "Android, Kotlin & Compose",
-    "Next.js, React & SaaS",
-    "End-to-end lifecycle delivery",
-    "Founder of ResumeLoopAI",
+    "Android, Kotlin & Flutter",
+    "Next.js, TypeScript & AI SaaS",
+    "Founder of ResumeLoopAI & CiteGPT",
+    "Enterprise & startup delivery",
   ],
   process: [
     "Discovery",
@@ -35,13 +37,12 @@ export const siteConfig = {
     "Ongoing support",
   ],
   navigation: [
-    { label: "Home", href: "/" },
+    { label: "Products", href: "/products" },
+    { label: "Store", href: "/store" },
     { label: "Projects", href: "/projects" },
-    { label: "Case Studies", href: "/projects#case-studies" },
+    { label: "Articles", href: "/articles" },
     { label: "Services", href: "/services" },
     { label: "About", href: "/about" },
-    { label: "Articles", href: "/articles" },
-    { label: "Contact", href: "/contact" },
   ] satisfies NavigationItem[],
 };
 

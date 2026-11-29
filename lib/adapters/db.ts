@@ -6,7 +6,18 @@ import { IContentRepository } from "../repository-types";
 import { getDatabaseUrls } from "../db/config";
 import * as schema from "../db/schema";
 import { resolveSiteUrl } from "../site-url";
-import { Project, WorkExperience, Service, Article, SocialLink, ContactFormConfig, SkillCategory } from "@/data/types";
+import * as staticAdapter from "./static";
+import {
+  Project,
+  Product,
+  DigitalProduct,
+  WorkExperience,
+  Service,
+  Article,
+  SocialLink,
+  ContactFormConfig,
+  SkillCategory,
+} from "@/data/types";
 
 // Lazy connection initialization
 let dbInstance: ReturnType<typeof drizzle<typeof schema>> | null = null;
@@ -386,11 +397,46 @@ export const getSkillCategories = async (): Promise<SkillCategory[]> => {
   return rows[0].skills;
 };
 
+/**
+ * Products and Digital Store catalog reads intentionally delegate to the static catalog
+ * in Phase 3A because no database schema migrations are performed in this phase.
+ * Both adapters therefore return identical, complete Product and DigitalProduct catalogs.
+ */
+export const getPublishedProducts = async (): Promise<Product[]> => {
+  return staticAdapter.getPublishedProducts();
+};
+
+export const getFeaturedProducts = async (): Promise<Product[]> => {
+  return staticAdapter.getFeaturedProducts();
+};
+
+export const getProductBySlug = async (slug: string): Promise<Product | null> => {
+  return staticAdapter.getProductBySlug(slug);
+};
+
+export const getPublishedStoreItems = async (): Promise<DigitalProduct[]> => {
+  return staticAdapter.getPublishedStoreItems();
+};
+
+export const getFeaturedStoreItems = async (): Promise<DigitalProduct[]> => {
+  return staticAdapter.getFeaturedStoreItems();
+};
+
+export const getStoreItemBySlug = async (slug: string): Promise<DigitalProduct | null> => {
+  return staticAdapter.getStoreItemBySlug(slug);
+};
+
 // Implement unified repository factory adapter
 export const dbRepository: IContentRepository = {
   getPublishedProjects,
   getFeaturedProjects,
   getProjectBySlug,
+  getPublishedProducts,
+  getFeaturedProducts,
+  getProductBySlug,
+  getPublishedStoreItems,
+  getFeaturedStoreItems,
+  getStoreItemBySlug,
   getPublishedExperiences,
   getPublishedServices,
   getPublishedArticles,

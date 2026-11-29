@@ -1,12 +1,32 @@
 
 import { projects, getProjectBySlug as getStaticProjectBySlug } from "@/data/projects";
+import {
+  products,
+  filterPublishedProducts,
+  findPublishedProductBySlug,
+} from "@/data/products";
+import {
+  digitalProducts,
+  filterPurchasableDigitalProducts,
+  findPurchasableDigitalProductBySlug,
+} from "@/data/store";
 import { experiences } from "@/data/experience";
 import { services } from "@/data/services";
 import { articles } from "@/data/articles";
 import { siteConfig } from "@/data/site";
 import { socialLinks, contactFormConfig } from "@/data/socialLinks";
 import { skillCategories } from "@/data/skills";
-import { Project, WorkExperience, Service, Article, SocialLink, ContactFormConfig, SkillCategory } from "@/data/types";
+import {
+  Project,
+  Product,
+  DigitalProduct,
+  WorkExperience,
+  Service,
+  Article,
+  SocialLink,
+  ContactFormConfig,
+  SkillCategory,
+} from "@/data/types";
 
 export const getPublishedProjects = async (): Promise<Project[]> => {
   return [...projects];
@@ -18,6 +38,30 @@ export const getFeaturedProjects = async (): Promise<Project[]> => {
 
 export const getProjectBySlug = async (slug: string): Promise<Project | null> => {
   return getStaticProjectBySlug(slug) || null;
+};
+
+export const getPublishedProducts = async (): Promise<Product[]> => {
+  return filterPublishedProducts(products);
+};
+
+export const getFeaturedProducts = async (): Promise<Product[]> => {
+  return filterPublishedProducts(products).filter((p) => p.featured);
+};
+
+export const getProductBySlug = async (slug: string): Promise<Product | null> => {
+  return findPublishedProductBySlug(products, slug);
+};
+
+export const getPublishedStoreItems = async (): Promise<DigitalProduct[]> => {
+  return filterPurchasableDigitalProducts(digitalProducts);
+};
+
+export const getFeaturedStoreItems = async (): Promise<DigitalProduct[]> => {
+  return filterPurchasableDigitalProducts(digitalProducts).filter((item) => item.featured);
+};
+
+export const getStoreItemBySlug = async (slug: string): Promise<DigitalProduct | null> => {
+  return findPurchasableDigitalProductBySlug(digitalProducts, slug);
 };
 
 export const getPublishedExperiences = async (): Promise<WorkExperience[]> => {

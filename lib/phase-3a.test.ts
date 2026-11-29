@@ -1,0 +1,289 @@
+/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+import {
+  products,
+  filterPublishedProducts,
+  findPublishedProductBySlug,
+} from "../data/products";
+import { projects } from "../data/projects";
+import {
+  digitalProducts,
+  filterPurchasableDigitalProducts,
+  findPurchasableDigitalProductBySlug,
+} from "../data/store";
+import type { DigitalProduct, Product } from "../data/types";
+import {
+  buildDigitalProductSchema,
+  buildSoftwareApplicationSchema,
+  formatMinorCurrency,
+  isPurchasableDigitalProduct,
+  minorUnitsToSchemaPrice,
+} from "./catalog-utils";
+import { serializeJsonLd } from "./json-ld";
+import { buildMetadata } from "./metadata";
+import {
+  isValidExternalHttpsUrl,
+  isValidMailtoUrl,
+  sanitizeExternalHttpsUrl,
+} from "./url-validation";
+
+// Mock 'server-only' for Node CJS/tsx test runtime
+const serverOnlyPath = require.resolve("server-only");
+require.cache[serverOnlyPath] = {
+  id: serverOnlyPath,
+  filename: serverOnlyPath,
+  loaded: true,
+  exports: {},
+  parent: null,
+  children: [],
+} as any;
+
+const samplePurchasableItem: DigitalProduct = {
+  slug: "nextjs-saas-starter",
+  title: "Next.js SaaS Starter",
+  tagline: "Production starter kit for Next.js App Router SaaS apps.",
+  description: "Full-stack starter template with Drizzle and Tailwind.",
+  format: "SaaS Boilerplate",
+  publicationStatus: "published",
+  featured: true,
+  priceMinorUnits: 4900,
+  currency: "USD",
+  thumbnail: "/og/default.svg",
+  checkoutProvider: "polar",
+  checkoutUrl: "https://polar.sh/yatish/products/nextjs-saas-starter",
+  deliverables: ["Repository access", "Setup guide"],
+  compatibility: ["Next.js 16", "Node.js 20+"],
+  licenseName: "Single Developer License",
+  licenseSummary: "Use in unlimited personal and commercial projects for one developer.",
+  targetAudience: ["Indie hackers", "Full-stack engineers"],
+  tags: ["Next.js", "TypeScript"],
+  displayOrder: 0,
+};
+
+test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", async (suite) => {
+  await suite.test("1. Product inventory contains verified products with accurate statuses", () => {
+    const published = filterPublishedProducts(products);
+    const slugs = published.map((p) => p.slug);
+
+    assert.deepEqual(slugs, ["resumeloop-ai", "citegpt", "calsnap-ai"]);
+
+    const calSnap = published.find((p) => p.slug === "calsnap-ai");
+    assert.ok(calSnap);
+    assert.notEqual(calSnap.status, "live", "CalSnapAI must not be labeled live while in launch preparation");
+    assert.equal(calSnap.liveUrl, undefined);
+
+    const citeGpt = published.find((p) => p.slug === "citegpt");
+    assert.equal(citeGpt?.status, "live");
+    assert.equal(citeGpt?.liveUrl, "https://citegpt.xyz");
+  });
+
+  await suite.test("2. Publication status filtering excludes draft and archived products", () => {
+    const fixture: Product[] = [
+      ...products,
+      {
+        ...products[0],
+        slug: "draft-marketing-agent",
+        name: "Marketing Agent",
+        publicationStatus: "draft",
+      },
+      {
+        ...products[0],
+        slug: "archived-tool",
+        name: "Archived Tool",
+        publicationStatus: "archived",
+      },
+    ];
+
+    const published = filterPublishedProducts(fixture);
+    assert.equal(published.length, 3);
+    assert.equal(findPublishedProductBySlug(fixture, "draft-marketing-agent"), null);
+    assert.equal(findPublishedProductBySlug(fixture, "archived-tool"), null);
+  });
+
+  await suite.test("3. Every product caseStudySlug resolves to an existing published project", () => {
+    const projectSlugs = new Set(projects.map((p) => p.slug));
+    for (const product of products) {
+      if (product.caseStudySlug) {
+        assert.ok(
+          projectSlugs.has(product.caseStudySlug),
+          `Product "${product.slug}" references missing caseStudySlug "${product.caseStudySlug}"`
+        );
+      }
+    }
+  });
+
+  await suite.test("4. Store catalog uses integer minor currency units and rejects invalid/missing checkout URLs", () => {
+    assert.equal(formatMinorCurrency(0, "USD"), "Free");
+    assert.equal(formatMinorCurrency(4900, "USD"), "$49");
+    assert.equal(formatMinorCurrency(4950, "USD"), "$49.50");
+    assert.equal(minorUnitsToSchemaPrice(4900), "49.00");
+    assert.throws(() => formatMinorCurrency(49.99, "USD"));
+    assert.throws(() => formatMinorCurrency(-100, "USD"));
+
+    // Current store catalog intentionally has no fake listings
+    assert.equal(digitalProducts.length, 0);
+    assert.equal(filterPurchasableDigitalProducts(digitalProducts).length, 0);
+
+    const fixtures: DigitalProduct[] = [
+      samplePurchasableItem,
+      { ...samplePurchasableItem, slug: "missing-checkout", checkoutUrl: undefined },
+      { ...samplePurchasableItem, slug: "empty-checkout", checkoutUrl: "   " },
+      { ...samplePurchasableItem, slug: "insecure-http-checkout", checkoutUrl: "http://example.com/buy" },
+      { ...samplePurchasableItem, slug: "xss-checkout", checkoutUrl: "javascript:alert(1)" },
+      { ...samplePurchasableItem, slug: "draft-item", publicationStatus: "draft" },
+      { ...samplePurchasableItem, slug: "archived-item", publicationStatus: "archived" },
+      { ...samplePurchasableItem, slug: "float-price-item", priceMinorUnits: 49.5 },
+    ];
+
+    const purchasable = filterPurchasableDigitalProducts(fixtures);
+    assert.deepEqual(
+      purchasable.map((item) => item.slug),
+      ["nextjs-saas-starter"]
+    );
+    assert.equal(findPurchasableDigitalProductBySlug(fixtures, "missing-checkout"), null);
+    assert.equal(findPurchasableDigitalProductBySlug(fixtures, "xss-checkout"), null);
+    assert.equal(findPurchasableDigitalProductBySlug(fixtures, "draft-item"), null);
+  });
+
+  await suite.test("5. External URL and mailto validation rejects unsafe schemes", () => {
+    assert.equal(isValidExternalHttpsUrl("https://yatish.io"), true);
+    assert.equal(isValidExternalHttpsUrl("http://yatish.io"), false);
+    assert.equal(isValidExternalHttpsUrl("javascript:alert(1)"), false);
+    assert.equal(isValidExternalHttpsUrl("data:text/html,<script>"), false);
+    assert.equal(sanitizeExternalHttpsUrl("  https://resumeloopai.com "), "https://resumeloopai.com/");
+    assert.equal(sanitizeExternalHttpsUrl("javascript:void(0)"), undefined);
+
+    assert.equal(isValidMailtoUrl("mailto:hello@yatish.io"), true);
+    assert.equal(isValidMailtoUrl("mailto:not-an-email"), false);
+    assert.equal(isValidMailtoUrl("https://yatish.io"), false);
+  });
+
+  await suite.test("6. Existing 7 engineering project routes are preserved untouched", () => {
+    const expectedSlugs = [
+      "citegpt",
+      "resumeloop-ai",
+      "calsnap-ai",
+      "techbckp",
+      "retail-pickup-application",
+      "seller-management-application",
+      "proctoring-application-migration",
+    ];
+
+    assert.deepEqual(
+      projects.map((p) => p.slug),
+      expectedSlugs
+    );
+    for (const slug of expectedSlugs) {
+      const proj = projects.find((p) => p.slug === slug);
+      assert.equal(proj?.caseStudyUrl, `/projects/${slug}`);
+    }
+  });
+
+  await suite.test("7. Canonical metadata resolves cleanly for products and store pages", () => {
+    const productMeta = buildMetadata(
+      {
+        title: "CiteGPT | Product by Yatish",
+        description: "B2B AI chatbot",
+        path: "/products/citegpt",
+        image: "/images/projects/citegpt/cover.svg",
+      },
+      { siteUrl: "https://yatish.io", siteName: "Yatish" }
+    );
+    assert.equal(productMeta.alternates?.canonical, "https://yatish.io/products/citegpt");
+    assert.equal(productMeta.openGraph?.url, "https://yatish.io/products/citegpt");
+
+    const storeMeta = buildMetadata(
+      {
+        title: "Next.js SaaS Starter | Yatish Store",
+        description: "Starter kit",
+        path: "/store/nextjs-saas-starter",
+      },
+      { siteUrl: "https://yatish.io", siteName: "Yatish" }
+    );
+    assert.equal(storeMeta.alternates?.canonical, "https://yatish.io/store/nextjs-saas-starter");
+  });
+
+  await suite.test("8. Structured data schemas are accurate, safe, and never invent unverified offers", () => {
+    const calSnap = products.find((p) => p.slug === "calsnap-ai")!;
+    const swSchema = buildSoftwareApplicationSchema(calSnap, "https://yatish.io", "Yatish Gurrala");
+    assert.equal(swSchema["@type"], "SoftwareApplication");
+    assert.equal(swSchema.applicationCategory, "MobileApplication");
+    assert.equal(swSchema.url, "https://yatish.io/products/calsnap-ai");
+    assert.equal("offers" in swSchema, false, "Must not invent unverified pricing offers");
+    assert.equal("aggregateRating" in swSchema, false, "Must not invent ratings");
+
+    const validOfferSchema = buildDigitalProductSchema(
+      samplePurchasableItem,
+      "https://yatish.io",
+      "Yatish Gurrala"
+    );
+    assert.ok(validOfferSchema);
+    assert.equal(validOfferSchema["@type"], "Product");
+    assert.equal(validOfferSchema.offers["@type"], "Offer");
+    assert.equal(validOfferSchema.offers.price, "49.00");
+    assert.equal(validOfferSchema.offers.priceCurrency, "USD");
+    assert.equal(validOfferSchema.offers.url, "https://polar.sh/yatish/products/nextjs-saas-starter");
+
+    const serialized = serializeJsonLd(validOfferSchema);
+    assert.ok(!serialized.includes("<"));
+    assert.deepEqual(JSON.parse(serialized), validOfferSchema);
+
+    // Missing checkout URL must produce null schema (no fake Offer)
+    const missingCheckoutSchema = buildDigitalProductSchema(
+      { ...samplePurchasableItem, checkoutUrl: undefined },
+      "https://yatish.io",
+      "Yatish Gurrala"
+    );
+    assert.equal(missingCheckoutSchema, null);
+    assert.equal(isPurchasableDigitalProduct({ ...samplePurchasableItem, checkoutUrl: "" }), false);
+  });
+
+  await suite.test("9. Static and database adapters satisfy the full repository contract without touching Neon", async () => {
+    const staticAdapter = require("./adapters/static");
+    const dbAdapter = require("./adapters/db");
+
+    const requiredMethods = [
+      "getPublishedProjects",
+      "getFeaturedProjects",
+      "getProjectBySlug",
+      "getPublishedProducts",
+      "getFeaturedProducts",
+      "getProductBySlug",
+      "getPublishedStoreItems",
+      "getFeaturedStoreItems",
+      "getStoreItemBySlug",
+      "getPublishedExperiences",
+      "getPublishedServices",
+      "getPublishedArticles",
+      "getArticleBySlug",
+      "getSiteProfile",
+      "getSocialLinks",
+      "getContactConfig",
+      "getSkillCategories",
+    ];
+
+    for (const method of requiredMethods) {
+      assert.equal(typeof staticAdapter[method], "function", `staticAdapter missing ${method}`);
+      assert.equal(typeof dbAdapter[method], "function", `dbAdapter missing ${method}`);
+      assert.equal(typeof dbAdapter.dbRepository[method], "function", `dbRepository missing ${method}`);
+    }
+
+    // Verify db adapter products & store methods delegate identically to static catalog without DB connection
+    const [staticProducts, dbProducts, staticStore, dbStore] = await Promise.all([
+      staticAdapter.getPublishedProducts(),
+      dbAdapter.getPublishedProducts(),
+      staticAdapter.getPublishedStoreItems(),
+      dbAdapter.getPublishedStoreItems(),
+    ]);
+    assert.deepEqual(dbProducts, staticProducts);
+    assert.deepEqual(dbStore, staticStore);
+
+    // Verify db adapter explicitly documents static catalog delegation
+    const dbSource = fs.readFileSync(path.resolve("./lib/adapters/db.ts"), "utf-8");
+    assert.match(dbSource, /delegate to the static catalog/i);
+  });
+});

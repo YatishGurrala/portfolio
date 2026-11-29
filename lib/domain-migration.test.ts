@@ -186,7 +186,7 @@ test("Domain Migration & SEO Hardening Regression Suite", async (suite) => {
     assert.deepEqual(JSON.parse(serialized), payload);
   });
 
-  await suite.test("8. Sitemap generates all 13 published URLs under https://yatish.io", async () => {
+  await suite.test("8. Sitemap preserves all 13 baseline URLs and includes published products under https://yatish.io", async () => {
     await withEnv(
       {
         PORTFOLIO_CONTENT_SOURCE: "static",
@@ -198,8 +198,10 @@ test("Domain Migration & SEO Hardening Regression Suite", async (suite) => {
         const entries = await sitemap();
         const urls = entries.map((e: { url: string }) => e.url);
 
-        assert.equal(urls.length, 13);
+        assert.equal(urls.length, 17);
         assert.ok(urls.includes("https://yatish.io"));
+        assert.ok(urls.includes("https://yatish.io/products"));
+        assert.ok(urls.includes("https://yatish.io/products/citegpt"));
         assert.ok(urls.includes("https://yatish.io/projects"));
         assert.ok(urls.includes("https://yatish.io/services"));
         assert.ok(urls.includes("https://yatish.io/about"));

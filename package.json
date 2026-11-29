@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/repository.test.ts lib/domain-migration.test.ts"
+    "test": "tsx --test lib/repository.test.ts lib/domain-migration.test.ts lib/phase-3a.test.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

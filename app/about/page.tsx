@@ -3,9 +3,9 @@ import { buildMetadata } from "@/lib/metadata";
 import { getContentRepository } from "@/lib/content-repository";
 
 export const metadata = buildMetadata({
-  title: "About | Product-minded engineering across AI, Android, SaaS, and web delivery",
+  title: "About Yatish Gurrala | Engineer, Founder & Creator",
   description:
-    "Learn about Yatish Gurrala's product-building philosophy, technical experience, founder journey, and work across Android, AI products, SaaS, full-stack apps, and startup delivery.",
+    "Learn about Yatish Gurrala's engineering career, founder journey across ResumeLoopAI, CiteGPT, CalSnapAI, and Techbckp, and technical experience in Android, Kotlin, Flutter, Next.js, and SaaS.",
   path: "/about",
 });
 
@@ -64,9 +64,9 @@ export default async function AboutPage() {
     <section className="section-space">
       <div className="page-shell space-y-12">
         <SectionHeading
-          eyebrow="About"
-          title="A product-minded engineer who likes turning ideas into useful software"
-          description="This portfolio is designed to show the overlap between engineering depth, founder execution, delivery thinking, and the ability to work across products, services, and confidential professional experience."
+          eyebrow={`About · ${siteConfig.name}`}
+          title="Engineer, founder, and creator turning ideas into production software"
+          description="Full professional background, verified enterprise mobile experience, founder products, and technical capabilities."
         />
 
         <div className="grid gap-6 lg:grid-cols-2">

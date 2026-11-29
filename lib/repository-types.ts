@@ -1,4 +1,14 @@
-import { Project, WorkExperience, Service, Article, SocialLink, ContactFormConfig, SkillCategory } from "@/data/types";
+import {
+  Project,
+  Product,
+  DigitalProduct,
+  WorkExperience,
+  Service,
+  Article,
+  SocialLink,
+  ContactFormConfig,
+  SkillCategory,
+} from "@/data/types";
 
 export type ContentSource = "static" | "database";
 
@@ -6,6 +16,12 @@ export interface IContentRepository {
   getPublishedProjects(): Promise<Project[]>;
   getFeaturedProjects(): Promise<Project[]>;
   getProjectBySlug(slug: string): Promise<Project | null>;
+  getPublishedProducts(): Promise<Product[]>;
+  getFeaturedProducts(): Promise<Product[]>;
+  getProductBySlug(slug: string): Promise<Product | null>;
+  getPublishedStoreItems(): Promise<DigitalProduct[]>;
+  getFeaturedStoreItems(): Promise<DigitalProduct[]>;
+  getStoreItemBySlug(slug: string): Promise<DigitalProduct | null>;
   getPublishedExperiences(): Promise<WorkExperience[]>;
   getPublishedServices(): Promise<Service[]>;
   getPublishedArticles(): Promise<Article[]>;

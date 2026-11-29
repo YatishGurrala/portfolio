@@ -12,9 +12,9 @@ export async function generateMetadata() {
   const siteConfig = await repository.getSiteProfile();
 
   return buildMetadata({
-    title: "Yatish Gurrala Portfolio | AI Product Engineer, Mobile & Web Developer",
+    title: "Yatish | Engineer, Founder & Creator",
     description:
-      "Data-driven portfolio and case-study website for Yatish Gurrala, covering AI SaaS, mobile apps, web products, Techbckp services, and contact options.",
+      "Personal website of Yatish Gurrala — Engineer, Founder, and Creator building software products, mobile and full-stack systems, engineering case studies, consulting, and digital resources.",
     path: "/",
   }, siteConfig || undefined);
 }

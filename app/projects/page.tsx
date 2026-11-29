@@ -1,12 +1,13 @@
 import { buildMetadata } from "@/lib/metadata";
 import { ProjectsExplorer } from "@/components/projects/projects-explorer";
+import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getContentRepository } from "@/lib/content-repository";
 
 export const metadata = buildMetadata({
-  title: "Projects | AI SaaS, mobile apps, web apps, and professional case studies",
+  title: "Projects | Engineering Case Studies & Professional Experience — Yatish",
   description:
-    "Browse AI and SaaS products, Android and web projects, agency work, and confidentiality-safe professional experience case studies.",
+    "Browse engineering case studies across AI SaaS architecture, mobile apps, agency systems, and confidentiality-safe enterprise Android experience.",
   path: "/projects",
 });
 
@@ -17,11 +18,16 @@ export default async function ProjectsPage() {
   return (
     <section className="section-space">
       <div className="page-shell space-y-10">
-        <SectionHeading
-          eyebrow="Projects"
-          title="Filterable product, service, and case-study work"
-          description="Each project card supports title, slug, description, category, tags, thumbnail, featured state, public links, and confidentiality-aware presentation."
-        />
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <SectionHeading
+            eyebrow="Engineering projects"
+            title="Technical architecture, engineering work, and case studies"
+            description="Detailed write-ups of system design, implementation trade-offs, and confidentiality-safe enterprise mobile work. Looking for commercial software products? Visit Products."
+          />
+          <ButtonLink href="/products" variant="secondary">
+            Explore Products
+          </ButtonLink>
+        </div>
         <div id="case-studies" className="scroll-mt-28">
           <ProjectsExplorer projects={projects} />
         </div>
