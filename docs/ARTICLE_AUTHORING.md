@@ -62,6 +62,11 @@ syndicationTargets:
 ---
 ```
 
+### Frontmatter Parser Limitations & Scheduled-Publish Behavior
+
+- **Strict frontmatter parser (`lib/frontmatter.ts`):** Uses a zero-dependency parser designed specifically for trusted repository frontmatter. It supports flat scalar strings (double-quoted, single-quoted, or bare), booleans, inline string arrays (`["a", "b"]`, `[]`), and single-level block string lists (`  - "item"`). It intentionally does **not** support multiline YAML block scalars (`|` / `>`), nested YAML objects/maps, YAML anchors/aliases (`&` / `*`), or arbitrary YAML tags (`!!...`, rejected for security). Keep all metadata values single-line scalars or flat string arrays.
+- **Static rebuild requirement for future-scheduled articles:** Because `/articles`, `/articles/[slug]`, `/rss.xml`, `/feed.json`, and `/sitemap.xml` are statically generated (`force-static` / SSG), setting `publicationStatus: "published"` with a future `publishedAt` calendar date hides the article at build time, and it will remain hidden until a **redeployment / static rebuild runs on or after that UTC calendar date** (via a new commit, a manual Vercel Redeploy, or a future scheduled Vercel Deploy Hook).
+
 ## 4. Writing & Formatting Features
 
 - **Headings & Table of Contents:** Use `##` and `###` headings. They automatically populate the sticky scrollspy Table of Contents with matching anchor IDs and keyboard focus targets (`tabIndex={-1}`).
