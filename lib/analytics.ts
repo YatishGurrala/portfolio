@@ -105,16 +105,32 @@ export function appendReferralParams(
   }
 }
 
+/**
+ * Reads Vercel Web Analytics opt-in state.
+ * Uses direct `process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS` dot notation when
+ * no override object is passed so Next.js / Turbopack inlines the flag into client bundles.
+ */
 export function isVercelAnalyticsEnabled(
-  env: Record<string, string | undefined> = process.env
+  env?: Record<string, string | undefined>
 ): boolean {
-  return env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS === "true";
+  const raw = env
+    ? env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS
+    : process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS;
+  return (raw ?? "").trim() === "true";
 }
 
+/**
+ * Reads Vercel Speed Insights opt-in state.
+ * Uses direct `process.env.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS` dot notation when
+ * no override object is passed so Next.js / Turbopack inlines the flag into client bundles.
+ */
 export function isVercelSpeedInsightsEnabled(
-  env: Record<string, string | undefined> = process.env
+  env?: Record<string, string | undefined>
 ): boolean {
-  return env.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS === "true";
+  const raw = env
+    ? env.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS
+    : process.env.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS;
+  return (raw ?? "").trim() === "true";
 }
 
 /**

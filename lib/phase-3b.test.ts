@@ -705,4 +705,147 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     assert.equal(jsonFeed.items[0].id, "https://yatish.io/articles/systems-over-motivation-fixture");
     assert.equal(jsonFeed.items[0]._yatish.related_products.length, 2);
   });
+
+  await suite.test("17. Telemetry flag helpers handle enabled, whitespace-padded, disabled, missing, and malformed values and keep direct process.env inlining", () => {
+    const analyticsCases: { value: string | undefined; expected: boolean }[] = [
+      { value: "true", expected: true },
+      { value: "  true \n", expected: true },
+      { value: "false", expected: false },
+      { value: undefined, expected: false },
+      { value: "", expected: false },
+      { value: "   ", expected: false },
+      { value: "TRUE", expected: false },
+      { value: '"true"', expected: false },
+      { value: "1", expected: false },
+      { value: "yes", expected: false },
+      { value: "trueish", expected: false },
+    ];
+
+    assert.equal(isVercelAnalyticsEnabled({}), false);
+    assert.equal(isVercelSpeedInsightsEnabled({}), false);
+
+    for (const { value, expected } of analyticsCases) {
+      assert.equal(
+        isVercelAnalyticsEnabled({ NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS: value }),
+        expected,
+        `Unexpected Web Analytics flag result for ${String(value)}`
+      );
+      assert.equal(
+        isVercelSpeedInsightsEnabled({ NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS: value }),
+        expected,
+        `Unexpected Speed Insights flag result for ${String(value)}`
+      );
+    }
+
+    // Regression guard: ensure lib/analytics.ts uses direct dot notation on process.env
+    // rather than defaulting `env = process.env`, which breaks Next.js client bundle inlining.
+    const analyticsSource = fs.readFileSync(path.resolve("./lib/analytics.ts"), "utf-8");
+    assert.match(analyticsSource, /process\.env\.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS\b/);
+    assert.match(analyticsSource, /process\.env\.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS\b/);
+    assert.doesNotMatch(analyticsSource, /=\s*process\.env/);
+  });
+
+  await suite.test("18. trackAnalyticsEvent respects flag state, deduplicates page-view and click events, and strips PII", () => {
+    const { trackAnalyticsEvent } = require("./analytics-client");
+    const originalWindow = (globalThis as any).window;
+    const originalFlag = process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS;
+    const capturedCalls: unknown[][] = [];
+
+    try {
+      (globalThis as any).window = {
+        vam: "production",
+        va: (...args: unknown[]) => capturedCalls.push(args),
+      };
+
+      // 1. Disabled by default (missing / false / malformed)
+      delete process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS;
+      assert.equal(
+        trackAnalyticsEvent("article_view", { slug: "test-disabled" }, { onceKey: "disabled-case" }),
+        false
+      );
+      process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS = "false";
+      assert.equal(
+        trackAnalyticsEvent("product_outbound_click", { product: "citegpt" }, { clickKey: "disabled-click" }),
+        false
+      );
+      process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS = '"true"';
+      assert.equal(
+        trackAnalyticsEvent("store_item_view", { slug: "kit" }, { onceKey: "malformed-case" }),
+        false
+      );
+      assert.equal(capturedCalls.length, 0);
+
+      // 2. Enabled ("true" and whitespace-padded " true ")
+      process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS = " true ";
+      assert.equal(
+        trackAnalyticsEvent(
+          "article_view",
+          {
+            slug: "systems-article",
+            category: "Product Building",
+            email: "secret@example.com",
+            extra: "dropped-over-pro-limit",
+          },
+          { onceKey: "view-1" }
+        ),
+        true
+      );
+      // Duplicate page view with same onceKey is blocked
+      assert.equal(
+        trackAnalyticsEvent(
+          "article_view",
+          { slug: "systems-article", category: "Product Building" },
+          { onceKey: "view-1" }
+        ),
+        false
+      );
+
+      // Custom outbound click event fires and deduplicates rapid repeat clicks
+      assert.equal(
+        trackAnalyticsEvent(
+          "product_outbound_click",
+          { product: "citegpt", placement: "card", name: "User" },
+          { clickKey: "click-citegpt-1" }
+        ),
+        true
+      );
+      assert.equal(
+        trackAnalyticsEvent(
+          "product_outbound_click",
+          { product: "citegpt", placement: "card" },
+          { clickKey: "click-citegpt-1" }
+        ),
+        false
+      );
+
+      assert.equal(capturedCalls.length, 2);
+      assert.deepEqual(capturedCalls[0], [
+        "event",
+        {
+          name: "article_view",
+          data: { slug: "systems-article", category: "Product Building" },
+          options: undefined,
+        },
+      ]);
+      assert.deepEqual(capturedCalls[1], [
+        "event",
+        {
+          name: "product_outbound_click",
+          data: { product: "citegpt", placement: "card" },
+          options: undefined,
+        },
+      ]);
+    } finally {
+      if (originalWindow === undefined) {
+        delete (globalThis as any).window;
+      } else {
+        (globalThis as any).window = originalWindow;
+      }
+      if (originalFlag === undefined) {
+        delete process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS;
+      } else {
+        process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS = originalFlag;
+      }
+    }
+  });
 });
