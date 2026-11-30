@@ -160,6 +160,10 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
     assert.equal(isValidMailtoUrl("mailto:hello@yatish.io"), true);
     assert.equal(isValidMailtoUrl("mailto:not-an-email"), false);
     assert.equal(isValidMailtoUrl("https://yatish.io"), false);
+
+    const { contactFormConfig } = require("../data/socialLinks");
+    assert.equal(contactFormConfig.emailLink, "mailto:hello@yatish.io");
+    assert.equal(isValidMailtoUrl(contactFormConfig.emailLink), true);
   });
 
   await suite.test("6. Existing 7 engineering project routes are preserved untouched", () => {

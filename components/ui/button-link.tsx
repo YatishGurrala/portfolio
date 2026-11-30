@@ -51,6 +51,14 @@ export function ButtonLink({
     });
   };
 
+  if (href.trim().toLowerCase().startsWith("mailto:")) {
+    return (
+      <a className={className} style={style} href={href.trim()} onClick={handleClick}>
+        {children}
+      </a>
+    );
+  }
+
   if (external) {
     const resolvedHref = referralCampaign
       ? appendReferralParams(href, { campaign: referralCampaign }) || href

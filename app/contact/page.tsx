@@ -117,7 +117,7 @@ export default async function ContactPage() {
             </div>
           </article>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className={hasForm ? "grid gap-6 lg:grid-cols-[1.1fr_0.9fr]" : "grid gap-6"}>
             {hasForm && safeFormEndpoint ? (
               <article className="surface p-8 sm:p-10">
                 <form action={safeFormEndpoint} method="POST" className="grid gap-5">
@@ -186,46 +186,60 @@ export default async function ContactPage() {
               </article>
             ) : null}
 
-            <div className="grid gap-6">
+            <div className={hasForm ? "grid gap-6" : "grid gap-6 md:grid-cols-2"}>
               {hasAlternativeLinks ? (
-                <article className="grid-card">
-                  <h2 className="text-2xl font-semibold tracking-tight">Direct contact options</h2>
-                  <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    {safeEmailLink ? (
-                      <li>
-                        <a
-                          className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600"
-                          href={safeEmailLink}
-                        >
-                          Email ({safeEmailLink.replace(/^mailto:/i, "")})
-                        </a>
-                      </li>
-                    ) : null}
-                    {safeBookingLink ? (
-                      <li>
-                        <a
-                          className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600"
-                          href={safeBookingLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Book a call
-                        </a>
-                      </li>
-                    ) : null}
-                    {safeGoogleFormLink ? (
-                      <li>
-                        <a
-                          className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600"
-                          href={safeGoogleFormLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Inquiry form
-                        </a>
-                      </li>
-                    ) : null}
-                  </ul>
+                <article className="grid-card flex flex-col justify-between gap-5">
+                  <div className="space-y-4">
+                    <h2 className="text-2xl font-semibold tracking-tight">Direct contact options</h2>
+                    <ul className="space-y-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                      {safeEmailLink ? (
+                        <li>
+                          <a
+                            className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600"
+                            href={safeEmailLink}
+                          >
+                            Email ({safeEmailLink.replace(/^mailto:/i, "")})
+                          </a>
+                        </li>
+                      ) : null}
+                      {safeBookingLink ? (
+                        <li>
+                          <a
+                            className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600"
+                            href={safeBookingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Book a call
+                          </a>
+                        </li>
+                      ) : null}
+                      {safeGoogleFormLink ? (
+                        <li>
+                          <a
+                            className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-white dark:decoration-neutral-600"
+                            href={safeGoogleFormLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Inquiry form
+                          </a>
+                        </li>
+                      ) : null}
+                    </ul>
+                  </div>
+                  {safeEmailLink ? (
+                    <div>
+                      <ButtonLink
+                        href={safeEmailLink}
+                        analyticsEvent="contact_click"
+                        analyticsProps={{ channel: "email", placement: "contact_page" }}
+                        analyticsKey="contact-page-email"
+                      >
+                        Email {safeEmailLink.replace(/^mailto:/i, "")}
+                      </ButtonLink>
+                    </div>
+                  ) : null}
                 </article>
               ) : null}
               {activeSocials.length > 0 ? (

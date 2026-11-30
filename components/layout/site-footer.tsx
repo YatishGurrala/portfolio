@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { getContentRepository } from "@/lib/content-repository";
-import { sanitizeExternalHttpsUrl } from "@/lib/url-validation";
+import { isValidMailtoUrl, sanitizeExternalHttpsUrl } from "@/lib/url-validation";
 
 const ecosystemLinks = [
   { label: "Products", href: "/products" },
@@ -20,12 +20,19 @@ const professionalLinks = [
 
 export async function SiteFooter() {
   const repository = await getContentRepository();
-  const siteConfig = await repository.getSiteProfile();
-  const socialLinks = await repository.getSocialLinks();
+  const [siteConfig, socialLinks, contactConfig] = await Promise.all([
+    repository.getSiteProfile(),
+    repository.getSocialLinks(),
+    repository.getContactConfig(),
+  ]);
 
   if (!siteConfig) {
     return null;
   }
+
+  const safeEmailLink = isValidMailtoUrl(contactConfig?.emailLink)
+    ? contactConfig!.emailLink.trim()
+    : undefined;
 
   const validSocialLinks = socialLinks
     .map((item) => ({
@@ -82,6 +89,16 @@ export async function SiteFooter() {
               Connect
             </h2>
             <ul className="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+              {safeEmailLink ? (
+                <li>
+                  <a
+                    href={safeEmailLink}
+                    className="hover:text-slate-950 dark:hover:text-white"
+                  >
+                    {safeEmailLink.replace(/^mailto:/i, "")}
+                  </a>
+                </li>
+              ) : null}
               {validSocialLinks.map((item) => (
                 <li key={item.label}>
                   <a

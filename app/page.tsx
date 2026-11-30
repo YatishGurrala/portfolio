@@ -12,13 +12,14 @@ import { getArticleHref } from "@/lib/articles";
 import { getContentRepository } from "@/lib/content-repository";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { buildAbsoluteUrl, normalizeSiteUrl } from "@/lib/site-url";
-import { sanitizeExternalHttpsUrl } from "@/lib/url-validation";
+import { isValidMailtoUrl, sanitizeExternalHttpsUrl } from "@/lib/url-validation";
 
 export default async function HomePage() {
   const repository = await getContentRepository();
   const [
     siteConfig,
     socialLinks,
+    contactConfig,
     skillCategories,
     featuredProducts,
     featuredStoreItems,
@@ -28,6 +29,7 @@ export default async function HomePage() {
   ] = await Promise.all([
     repository.getSiteProfile(),
     repository.getSocialLinks(),
+    repository.getContactConfig(),
     repository.getSkillCategories(),
     repository.getFeaturedProducts(),
     repository.getFeaturedStoreItems(),
@@ -45,6 +47,9 @@ export default async function HomePage() {
     .map((item) => ({ ...item, safeHref: sanitizeExternalHttpsUrl(item.href) }))
     .filter((item): item is typeof item & { safeHref: string } => Boolean(item.safeHref));
   const techbckpUrl = validSocialLinks.find((item) => item.label === "Techbckp")?.safeHref;
+  const safeEmailLink = isValidMailtoUrl(contactConfig?.emailLink)
+    ? contactConfig!.emailLink.trim()
+    : undefined;
 
   const highlightedCaseStudies = publishedProjects
     .filter((project) =>
@@ -420,6 +425,17 @@ export default async function HomePage() {
               >
                 How I Can Help
               </ButtonLink>
+              {safeEmailLink ? (
+                <ButtonLink
+                  href={safeEmailLink}
+                  variant="secondary"
+                  analyticsEvent="contact_click"
+                  analyticsProps={{ channel: "email", placement: "homepage" }}
+                  analyticsKey="home-email-cta"
+                >
+                  {safeEmailLink.replace(/^mailto:/i, "")}
+                </ButtonLink>
+              ) : null}
               {validSocialLinks
                 .filter((link) => link.label !== "Techbckp")
                 .map((link) => (

@@ -25,9 +25,8 @@ export const socialLinks: SocialLink[] = [
 
 export const contactFormConfig: ContactFormConfig = {
   // Activate each channel only after verifying mailbox / endpoint availability:
-  // Example once Hostinger mailbox is live: emailLink: "mailto:hello@yatish.io"
   formspreeEndpoint: "",
-  emailLink: "",
+  emailLink: "mailto:hello@yatish.io",
   calendlyLink: "",
   googleFormLink: "",
   placeholderNote: "",

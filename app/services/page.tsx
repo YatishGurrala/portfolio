@@ -2,7 +2,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { buildMetadata } from "@/lib/metadata";
 import { getContentRepository } from "@/lib/content-repository";
-import { sanitizeExternalHttpsUrl } from "@/lib/url-validation";
+import { isValidMailtoUrl, sanitizeExternalHttpsUrl } from "@/lib/url-validation";
 
 export const metadata = buildMetadata({
   title: "Services | Technical Consulting, Contracts & Techbckp — Yatish",
@@ -45,15 +45,19 @@ const sections = [
 
 export default async function ServicesPage() {
   const repository = await getContentRepository();
-  const [services, socialLinks] = await Promise.all([
+  const [services, socialLinks, contactConfig] = await Promise.all([
     repository.getPublishedServices(),
     repository.getSocialLinks(),
+    repository.getContactConfig(),
   ]);
 
   const coreServices = services.filter((service) => service.category === "Core");
   const techbckpUrl = sanitizeExternalHttpsUrl(
     socialLinks.find((item) => item.label === "Techbckp")?.href
   );
+  const safeEmailLink = isValidMailtoUrl(contactConfig?.emailLink)
+    ? contactConfig!.emailLink.trim()
+    : undefined;
 
   return (
     <section className="section-space">
@@ -194,14 +198,27 @@ export default async function ServicesPage() {
               Share your timeline, technical context, and goals to align on the right collaboration format.
             </p>
           </div>
-          <ButtonLink
-            href="/contact"
-            analyticsEvent="consulting_inquiry"
-            analyticsProps={{ track: "services_footer" }}
-            analyticsKey="services-footer-cta"
-          >
-            Start a Conversation
-          </ButtonLink>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink
+              href="/contact"
+              analyticsEvent="consulting_inquiry"
+              analyticsProps={{ track: "services_footer" }}
+              analyticsKey="services-footer-cta"
+            >
+              Start a Conversation
+            </ButtonLink>
+            {safeEmailLink ? (
+              <ButtonLink
+                href={safeEmailLink}
+                variant="secondary"
+                analyticsEvent="contact_click"
+                analyticsProps={{ channel: "email", placement: "services_page" }}
+                analyticsKey="services-email-cta"
+              >
+                {safeEmailLink.replace(/^mailto:/i, "")}
+              </ButtonLink>
+            ) : null}
+          </div>
         </article>
       </div>
     </section>
