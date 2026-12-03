@@ -113,7 +113,8 @@ export function extractArticleToc(mdxBody: string): ArticleTocItem[] {
     const level = match[1].length as 2 | 3;
     const rawText = match[2]
       .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-      .replace(/[`*_~]/g, "")
+      .replace(/[`*~]/g, "")
+      .replace(/(^|[\s(])_+|_+([\s).,!?:;]|$)/g, "$1$2")
       .trim();
 
     if (!rawText) {

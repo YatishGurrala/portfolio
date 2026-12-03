@@ -1,0 +1,418 @@
+---
+title: "Instead of Updating Notion Manually, I’m Letting AI Keep My Product Features in Sync With the Codebase"
+slug: "git-native-ai-product-workflow"
+description: "How keeping PROJECT_CONTEXT.md, ARCHITECTURE.md, PRODUCT_FEATURES.md, CURRENT_TASK.md, and AGENTS.md inside Git creates a persistent source of truth for developers and AI agents."
+author: "Yatish G"
+category: "Software Engineering & AI"
+publishedAt: "2026-09-01"
+publicationStatus: "draft"
+tags:
+  - "Git-Native Workflow"
+  - "Context Engineering"
+  - "AI Agents"
+  - "Software Engineering"
+  - "Product Development"
+  - "Developer Workflow"
+  - "Markdown"
+coverImage: "/images/articles/git-native-ai-product-workflow.png"
+coverAlt: "Comparison diagram contrasting manual Notion documentation updates with the Git-Native AI Product Workflow powered by repository Markdown context files."
+relatedArticleSlugs:
+  - "agentic-ai-over-engineering-loop"
+  - "ai-didnt-replace-developers-product-judgment"
+syndicationTargets:
+  - "LinkedIn"
+  - "X"
+  - "Substack"
+---
+
+One problem I keep running into while building software products is surprisingly simple:
+
+**The code moves faster than the documentation.**
+
+You add a feature. Fix another one. Change the architecture. Remove something you originally planned. Refactor authentication. Change how a product flow works.
+
+A week later, the application has moved forward — but your Notion board, feature list, architecture notes, and project documentation are already outdated.
+
+And when you're using AI-assisted development, this becomes an even bigger problem.
+
+The AI needs context too.
+
+So I started experimenting with a different approach:
+
+What if the repository itself became the source of truth for both developers and AI?
+
+Instead of maintaining product context somewhere completely separate from the codebase, I started keeping a small set of structured Markdown files directly inside each repository.
+
+For example:
+
+```text
+project/
+│
+├── AGENTS.md
+├── PROJECT_CONTEXT.md
+├── ARCHITECTURE.md
+├── PRODUCT_FEATURES.md
+├── CURRENT_TASK.md
+├── CLAUDE.md
+│
+└── src/
+```
+
+The idea isn't simply to add more documentation.
+
+The goal is to create a persistent context layer for AI-assisted product development.
+
+## The problem with separating product context from development
+
+Traditional workflows often look something like this:
+
+```text
+Idea
+  ↓
+Notion / Jira / Linear
+  ↓
+Developer
+  ↓
+Codebase
+```
+
+The product plan lives in one place. The architecture lives somewhere else. Tasks live somewhere else. The actual implementation lives in Git.
+
+And now AI introduces another context layer:
+
+```text
+Prompt → AI coding agent → Code
+```
+
+That creates a lot of repeated context switching.
+
+Every new AI session may need to understand:
+
+- What does this product do?
+- What has already been built?
+- What feature are we working on?
+- What architectural decisions have already been made?
+- What should not be changed?
+- What is planned next?
+- What is experimental?
+- What is already production-ready?
+
+You can explain all of that repeatedly.
+
+Or the repository can explain it.
+
+## Turning Markdown files into an AI-readable product layer
+
+The files I'm experimenting with each have a specific responsibility.
+
+### `PROJECT_CONTEXT.md`
+
+This explains the product itself.
+
+Things like:
+
+- What are we building?
+- Who is it for?
+- What problem does it solve?
+- What are the important product constraints?
+- What technologies are being used?
+- What decisions should an AI agent understand before modifying the project?
+
+Instead of spending the first several prompts explaining the product, the context already exists inside the repository.
+
+### `ARCHITECTURE.md`
+
+This describes how the system works technically.
+
+For example:
+
+```text
+Frontend
+  ↓
+Application Layer
+  ↓
+Repository / Services
+  ↓
+Database
+  ↓
+External Services
+```
+
+It can also document decisions such as:
+
+- authentication architecture
+- database access patterns
+- API boundaries
+- background jobs
+- third-party integrations
+- important infrastructure decisions
+
+This is especially useful when working with AI.
+
+Without architectural context, an AI agent may produce perfectly valid code that doesn't fit the architecture of the product.
+
+### `PRODUCT_FEATURES.md`
+
+This is where things get more interesting.
+
+Instead of maintaining a separate feature inventory somewhere else, the repository contains the current product picture.
+
+Something like:
+
+```markdown
+## Authentication
+Status: COMPLETE
+- Email/password login
+- Google authentication
+- Password reset
+- Session management
+
+## Dashboard
+Status: IN PROGRESS
+- Usage analytics
+- Product setup
+- Account state
+
+## Billing
+Status: PLANNED
+- Subscription management
+- Usage limits
+```
+
+Now the feature map lives next to the implementation.
+
+The AI can read it. Developers can read it. And Git gives us the history.
+
+### `CURRENT_TASK.md`
+
+This file represents the working memory of the repository.
+
+Instead of the AI asking: *"What are we doing now?"*, it can read something like:
+
+```markdown
+Current Feature: Google authentication improvements
+
+Goal:
+Handle users who originally created their account through Google.
+
+Current State:
+Authentication flow works.
+
+Remaining:
+- password-management edge cases
+- verification
+- regression tests
+
+Do Not Change:
+Existing email/password authentication behavior.
+```
+
+This is much more useful than repeatedly creating giant prompts containing the history of the project.
+
+### `AGENTS.md`
+
+This becomes the instruction layer.
+
+It tells AI coding tools how they should work inside the repository.
+
+For example:
+
+```markdown
+Before implementing a feature:
+1. Read PROJECT_CONTEXT.md
+2. Read ARCHITECTURE.md
+3. Read PRODUCT_FEATURES.md
+4. Read CURRENT_TASK.md
+5. Inspect the relevant implementation
+6. Create a plan
+7. Implement
+8. Run tests
+9. Review whether repository context needs updating
+```
+
+Now we aren't just giving the AI context.
+
+We're giving it a workflow.
+
+## The important part: keeping the files updated
+
+This is where I think the workflow becomes much more useful.
+
+Markdown files have exactly the same problem as Notion if nobody updates them.
+
+So documentation shouldn't become another manual chore.
+
+The AI should participate in maintaining it.
+
+The workflow can become:
+
+```text
+UNDERSTAND
+  ↓
+PLAN
+  ↓
+BUILD
+  ↓
+TEST
+  ↓
+CONTEXT CHECK
+  ↓
+UPDATE
+  ↓
+REVIEW
+  ↓
+COMMIT
+```
+
+The interesting stage is: **CONTEXT CHECK**.
+
+After completing meaningful work, the AI asks:
+
+> "Did what I just implement change the documented state of this repository?"
+
+If yes:
+
+- New feature completed? → Update `PRODUCT_FEATURES.md`
+- Architecture changed? → Update `ARCHITECTURE.md`
+- Current task completed? → Update `CURRENT_TASK.md`
+- Product assumptions changed? → Review `PROJECT_CONTEXT.md`
+- Nothing meaningful changed? → Don't touch the documentation.
+
+That last rule matters.
+
+I don't want every CSS tweak or tiny bug fix generating unnecessary documentation changes.
+
+The documentation should describe product and engineering state, not every line of code.
+
+## Why I find this interesting
+
+This changes the role of documentation.
+
+Normally documentation is something humans remember to update after the work.
+
+In this workflow, documentation becomes part of the AI development loop itself.
+
+Instead of:
+
+```text
+Human → AI → Code
+```
+
+we start getting:
+
+```text
+        ┌───────────────┐
+        │ Product State │
+        └───────┬───────┘
+                ↓
+Human → AI → Implementation → Tests
+  ↑                              │
+  └─────── Context Update ───────┘
+```
+
+The repository gradually develops a kind of persistent memory.
+
+Not memory in the magical AI sense.
+
+Just structured, version-controlled context that both humans and machines can understand.
+
+## Git also gives this approach something interesting
+
+Because these files live inside the repository, they evolve alongside the code.
+
+You can see:
+
+- when a feature changed
+- when an architectural decision changed
+- when the product direction changed
+- why an AI agent was instructed a certain way
+- what the active task was at a particular point
+
+The documentation gets reviewed through the same mechanism as the implementation:
+
+```bash
+git diff
+```
+
+That means context changes become visible instead of silently changing inside an external workspace.
+
+## Does this completely replace Notion, Jira or Linear?
+
+Probably not for every company.
+
+Large teams still need things like:
+
+- stakeholder planning
+- cross-team roadmaps
+- sprint management
+- assignments
+- comments
+- deadlines
+- reporting
+- non-technical collaboration
+
+But for a solo developer, founder, small engineering team, or AI-heavy product workflow, I'm starting to question how much project information actually needs to live outside the repository.
+
+Especially when the people — and increasingly the AI agents — doing the work already spend most of their time inside the codebase.
+
+Maybe the repository can hold more of the product's operational knowledge than we traditionally expected.
+
+## The bigger productivity shift
+
+There is a lot of discussion around using AI to generate code faster.
+
+But I think there's another productivity opportunity:
+
+Using AI to reduce the coordination work around writing software.
+
+Not just:
+
+> "Generate this component."
+
+But:
+
+Understand the product. Understand the architecture. Know what we're currently building. Implement it. Test it. Update the product state. Leave the repository ready for the next session.
+
+That's a much more interesting workflow to me.
+
+I'm starting to think of it as a **Git-Native AI Product Workflow**:
+
+```text
+PRODUCT CONTEXT
+  ↓
+ARCHITECTURE
+  ↓
+FEATURE STATE
+  ↓
+CURRENT TASK
+  ↓
+AI + DEVELOPER
+  ↓
+IMPLEMENTATION
+  ↓
+VERIFICATION
+  ↓
+CONTEXT UPDATE
+  ↓
+GIT HISTORY ↺
+```
+
+The goal isn't to remove humans from product development.
+
+It's the opposite.
+
+The goal is to remove some of the repetitive context management so that we can spend more time making the decisions that actually matter.
+
+I'm still evolving this workflow as I use it across real products, but I'm increasingly convinced that AI-assisted development shouldn't only change how we write code.
+
+It should change how we maintain the knowledge surrounding the code too.
+
+And maybe the next generation of project documentation isn't a board that developers constantly have to remember to update.
+
+Maybe it's a living part of the repository itself.
+
+---
+
+Have you tried keeping product context and feature docs directly inside your Git repository?
+
+I share practical notes on AI-assisted engineering, developer workflows, and building software products. Subscribe to my newsletter to follow along.
