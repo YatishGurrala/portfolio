@@ -198,7 +198,7 @@ test("Domain Migration & SEO Hardening Regression Suite", async (suite) => {
         const entries = await sitemap();
         const urls = entries.map((e: { url: string }) => e.url);
 
-        assert.equal(urls.length, 17);
+        assert.equal(urls.length, 28);
         assert.ok(urls.includes("https://yatish.io"));
         assert.ok(urls.includes("https://yatish.io/products"));
         assert.ok(urls.includes("https://yatish.io/products/citegpt"));
@@ -206,6 +206,8 @@ test("Domain Migration & SEO Hardening Regression Suite", async (suite) => {
         assert.ok(urls.includes("https://yatish.io/services"));
         assert.ok(urls.includes("https://yatish.io/about"));
         assert.ok(urls.includes("https://yatish.io/articles"));
+        assert.ok(urls.includes("https://yatish.io/articles/ai-makes-building-easier"));
+        assert.ok(urls.includes("https://yatish.io/articles/saas-metrics-before-trying-to-scale"));
         assert.ok(urls.includes("https://yatish.io/contact"));
         assert.ok(urls.includes("https://yatish.io/projects/citegpt"));
         assert.ok(urls.includes("https://yatish.io/projects/resumeloop-ai"));

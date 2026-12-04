@@ -215,11 +215,11 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
         ["live-one"]
       );
 
-      // Verify repository content/articles currently exposes zero unapproved published articles
+      // Verify repository content/articles exposes only published articles (11) and zero drafts
       const staticAdapter = require("./adapters/static");
       const repoPublished = await staticAdapter.getPublishedArticles();
-      assert.equal(repoPublished.length, 0);
-      assert.equal(await staticAdapter.getArticleBySlug("ai-makes-building-easier"), null);
+      assert.equal(repoPublished.length, 11);
+      assert.ok(repoPublished.every((a: Article) => a.publicationStatus === "published"));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -416,8 +416,9 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     const entries = await sitemap();
     const urls = entries.map((e: { url: string }) => e.url);
 
-    assert.equal(urls.length, 17);
-    assert.ok(!urls.some((u: string) => u.includes("ai-makes-building-easier")));
+    assert.equal(urls.length, 28);
+    assert.ok(urls.some((u: string) => u.endsWith("/articles/ai-makes-building-easier")));
+    assert.ok(urls.some((u: string) => u.endsWith("/articles/saas-metrics-before-trying-to-scale")));
     assert.ok(!urls.some((u: string) => u.includes("/articles/preview")));
     assert.ok(!urls.some((u: string) => u.endsWith("/store")));
   });
@@ -508,7 +509,8 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     assert.match(rssRes.headers.get("content-type") || "", /application\/rss\+xml/i);
     const rssBody = await rssRes.text();
     assert.ok(rssBody.includes('<rss version="2.0"'));
-    assert.ok(!rssBody.includes("ai-makes-building-easier"));
+    assert.ok(rssBody.includes("ai-makes-building-easier"));
+    assert.ok(rssBody.includes("saas-metrics-before-trying-to-scale"));
 
     const jsonGet = require("../app/feed.json/route").GET;
     const jsonRes: Response = await jsonGet();
@@ -516,7 +518,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     assert.match(jsonRes.headers.get("content-type") || "", /application\/feed\+json/i);
     const jsonBody = await jsonRes.json();
     assert.equal(jsonBody.version, "https://jsonfeed.org/version/1.1");
-    assert.deepEqual(jsonBody.items, []);
+    assert.equal(jsonBody.items.length, 11);
   });
 
   await suite.test("14. Local draft preview gate stays strictly closed in production and opens only under dev:drafts", () => {
@@ -535,23 +537,33 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
       true
     );
 
-    // Production env must never resolve the real draft in content/articles
-    assert.equal(
-      getArticleForLocalPreview("ai-makes-building-easier", undefined, {
-        NODE_ENV: "production",
-        ENABLE_LOCAL_DRAFT_PREVIEW: "true",
-      }),
-      null
-    );
+    // Isolated draft fixture must never resolve in production env, and opens only in dev:drafts
+    const draftDir = createTempDir("yatish-preview-gate-");
+    try {
+      fs.writeFileSync(
+        path.join(draftDir, "preview-draft-fixture.mdx"),
+        `---\ntitle: "Preview Draft"\ndescription: "Local only"\ncategory: "Product Building"\npublishedAt: "2026-11-29"\npublicationStatus: "draft"\ntags: ["Draft"]\n---\n\n## Draft Body\n\nPreview content.\n`,
+        "utf-8"
+      );
 
-    // Local dev:drafts env cleanly resolves the starter draft for local visual review
-    const previewDraft = getArticleForLocalPreview("ai-makes-building-easier", undefined, {
-      NODE_ENV: "development",
-      ENABLE_LOCAL_DRAFT_PREVIEW: "true",
-    });
-    assert.ok(previewDraft);
-    assert.equal(previewDraft.publicationStatus, "draft");
-    assert.equal(previewDraft.slug, "ai-makes-building-easier");
+      assert.equal(
+        getArticleForLocalPreview("preview-draft-fixture", draftDir, {
+          NODE_ENV: "production",
+          ENABLE_LOCAL_DRAFT_PREVIEW: "true",
+        }),
+        null
+      );
+
+      const previewDraft = getArticleForLocalPreview("preview-draft-fixture", draftDir, {
+        NODE_ENV: "development",
+        ENABLE_LOCAL_DRAFT_PREVIEW: "true",
+      });
+      assert.ok(previewDraft);
+      assert.equal(previewDraft.publicationStatus, "draft");
+      assert.equal(previewDraft.slug, "preview-draft-fixture");
+    } finally {
+      fs.rmSync(draftDir, { recursive: true, force: true });
+    }
   });
 
   await suite.test("15. Strict frontmatter parser handles escaping, dates, CRLF, and rejects malformed/dangerous YAML", () => {
