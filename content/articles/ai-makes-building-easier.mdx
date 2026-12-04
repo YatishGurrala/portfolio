@@ -1,36 +1,161 @@
 ---
-title: "AI Makes Building Easier. Choosing What to Build Is Getting Harder."
+title: "AI Is Making Software Easier to Build. That Makes Choosing What to Build More Important."
 slug: "ai-makes-building-easier"
-description: "Draft outline exploring why execution speed is no longer the primary bottleneck for builders — and why problem selection, distribution, and clarity matter more than ever."
-author: "Yatish Gurrala"
+description: "Why faster AI execution flips the builder workflow from Idea → Build → Hope to Customer → Problem → Distribution → Product → Build — and five questions to ask before writing code."
+author: "Yatish G"
 category: "Product Building"
-publishedAt: "2026-11-29"
+publishedAt: "2026-09-11"
 publicationStatus: "draft"
 tags:
   - "Product Building"
+  - "Distribution"
+  - "Product Strategy"
   - "AI"
+  - "MVP"
   - "Indie Software"
-relatedProductSlugs:
-  - "resumeloop-ai"
-  - "citegpt"
+coverImage: "/images/articles/ai-makes-building-easier.webp"
+coverAlt: "Builder looking at a whiteboard reading From Idea to Impact highlighting that shipping is getting easier while choosing what deserves to be shipped is getting harder."
+relatedArticleSlugs:
+  - "ai-didnt-replace-developers-product-judgment"
+  - "mvp-launch-system"
+  - "your-mvp-needs-a-public-home"
 syndicationTargets:
-  - "LinkedIn"
   - "X"
+  - "LinkedIn"
   - "Substack"
 ---
 
-> **Editorial note (Draft only):** This file is a starter outline kept in `publicationStatus: "draft"` so it is completely excluded from public routes, RSS, JSON Feed, Open Graph images, and `sitemap.xml`. Replace the outline below with your own words and lived perspective before changing `publicationStatus` to `"published"`.
+One thing I’m realizing while building more products is that shipping software is getting easier.
 
-## Why execution speed changed the game
+**Choosing what deserves to be shipped is getting harder.**
 
-Add your personal perspective here on how AI-assisted engineering changed the effort required to go from an idea to a working prototype.
+A few years ago, a large part of the challenge was execution:
 
-## Where the real bottleneck moved
+- Could you design the product?
+- Could you build the frontend?
+- Could you build the backend?
+- Could you integrate payments?
+- Could you test it properly?
+- Could you deploy and maintain it?
 
-Discuss why validating a painful problem, deciding what *not* to build, and reaching real users now carry more weight than writing boilerplate code.
+Those things still matter, but AI is reducing the amount of time required to move through many of them. A developer today can go from an idea to a working prototype much faster than before.
 
-## Practical filter before starting a new project
+That sounds entirely positive. But there is another side to it: when building becomes cheaper and faster, it also becomes easier to spend time building the wrong thing.
 
-1. Does this solve a recurring problem someone already pays time or money to handle?
-2. Can you reach the first group of users without rebuilding an entire distribution channel from scratch?
-3. Will this compound into your broader ecosystem on `yatish.io`?
+## The bottleneck is moving
+
+For a long time, developers naturally started with a technical question: *Can I build this?*
+
+Increasingly, I think the more valuable question is: **Should I build this?**
+
+Those are very different questions. You can build a technically impressive product that nobody needs. You can design a polished SaaS application without knowing how you will acquire the first ten customers. You can automate a workflow without knowing whether the people experiencing the problem care enough to pay for a solution.
+
+And when AI makes execution faster, it becomes even easier to skip those questions. You get an idea, open your editor, and start generating components. A few hours later you have a dashboard, authentication, billing, and a landing page. Eventually the product is ready—and only after launching do you start asking: *Where do I find customers?*
+
+That order creates a dangerous trap.
+
+## The old pattern: Idea → Build → Hope
+
+I’ve fallen into this pattern myself. You discover an interesting idea, notice another company doing something similar, and immediately start thinking about features, architecture, UI, and implementation.
+
+Building feels productive because progress is visible every day—another page, another feature, another integration. But none of that necessarily tells you whether the business is becoming more viable.
+
+That is why I’m trying to change the order in which I think about products.
+
+Instead of:
+
+```text
+Idea → Build → Launch → Hope someone wants it
+```
+
+I’m trying to think:
+
+```text
+Customer → Problem → Distribution → Product → Build
+```
+
+The product still matters. Engineering still matters. But they come after understanding the environment in which the product has to survive.
+
+## Start with the customer
+
+Before thinking too much about features, I want to know who exactly experiences the problem—not broad labels like *“small businesses,”* *“founders,”* or *“developers.”*
+
+A better question is: **Who specifically experiences this problem often enough that they actively want it solved?**
+
+A problem can exist without being valuable enough to build a business around. People tolerate inefficient workflows every day using spreadsheets, manual copy-paste, five disconnected tools, or repetitive employee work. The existence of inefficiency doesn’t automatically create demand. The real question is whether the pain is strong enough to change behavior.
+
+## Look for existing spending
+
+One of the signals I increasingly like is existing spending.
+
+If people are already paying for a solution, workaround, service, employee, or competing product, the problem already has economic value attached to it. You are no longer trying to convince someone that the problem exists—you are trying to convince them that your solution is better.
+
+This is one reason competitive markets aren’t always bad. Competition can be evidence that customers exist. The harder question becomes whether there is enough room for another product and whether you have a meaningful reason for customers to switch.
+
+## Distribution should be considered before the product is finished
+
+This is probably the biggest shift in how I think about building now. Distribution should not be something you figure out after launch—it should influence what you choose to build.
+
+Suppose there are two product ideas. Both solve real problems and both have customers willing to pay. For Product A, you have no idea where those customers spend time. For Product B, there are clear communities, search queries, marketplaces, directories, partnerships, creators, forums, or outbound channels where those people can be reached.
+
+Product B may be the better business opportunity even if Product A is technically more interesting, because the ability to reach a market is part of the product opportunity.
+
+Ask much earlier: **If I built this tomorrow, how would I find the first 100 potential customers?**
+
+You don’t need the entire growth strategy figured out, just a realistic path—Google search queries, Shopify/Framer/WordPress ecosystems, Reddit communities, LinkedIn, industry directories, or agencies already serving that audience. Those channels matter before you write the first line of code.
+
+## AI changes the economics of building
+
+AI is dramatically reducing the cost of experimentation. A founder can test more ideas, a small team can ship what previously required a much larger engineering organization, and developers can move faster across design, frontend, backend, testing, documentation, and deployment.
+
+But that also means more products will be built. And when the supply of software increases, simply being able to create software becomes less differentiated.
+
+The scarce skills move elsewhere:
+
+- Understanding customers
+- Identifying good problems
+- Positioning
+- Distribution
+- Trust, brand, and sales
+- Judgment
+- Knowing what not to build
+
+AI might actually increase the value of those skills.
+
+## Speed is useful only when direction is correct
+
+Imagine two teams. Team A builds ten times faster but keeps changing direction and building products nobody wants. Team B moves more slowly but deeply understands its customer, problem, and distribution channel. The faster team doesn’t automatically win.
+
+**Speed multiplies direction.** If the direction is correct, speed is incredibly valuable. If the direction is wrong, speed simply helps you reach the wrong destination faster.
+
+That is why I’m starting to see AI development tools less as a business advantage by themselves and more as leverage: good decisions become cheaper to execute, and bad decisions also become cheaper to execute. The difference is still judgment.
+
+## Five questions before building
+
+Before committing significant time to a new product, these are the questions I want to answer:
+
+1. **Who has the problem?** Can I describe the customer specifically?
+2. **How painful is the problem?** Is it a minor inconvenience or something people actively want solved?
+3. **How is it being solved today?** Competitors, employees, spreadsheets, agencies, manual processes, and workarounds all count.
+4. **Can I reach these people?** What realistic distribution channels exist?
+5. **Why would they choose this product?** Cheaper or having more features isn’t always enough—there needs to be a reason the product deserves to exist.
+
+Only after those questions become clearer does the technical question become important: *How should we build it?*
+
+## From software builder to product builder
+
+For developers, this shift can be uncomfortable. Engineering gives us control—write code, fix a bug, pass tests, deploy a feature. Markets don’t work that way. Customers can ignore months of work, marketing experiments can fail, people can love an idea and refuse to pay, and distribution can take longer than development.
+
+That uncertainty makes building feel safer than selling. But if the goal is to create products rather than projects, understanding that uncertainty is part of the job.
+
+I’m still learning this. But the more I build, the more I think the biggest advantage in the AI era won’t simply be the ability to ship faster—it will be the ability to decide what is worth shipping in the first place.
+
+AI is reducing the cost of execution. That makes customer understanding, product judgment, and distribution more important—not less.
+
+---
+
+*Related reading: [AI Didn’t Replace Developers. It Made Product Judgment More Important.](/articles/ai-didnt-replace-developers-product-judgment) and [Your MVP Needs a Public Home Before It Needs More Features](/articles/your-mvp-needs-a-public-home).*
+
+*Published on September 11, 2026.*
+
+I share practical notes on product building, distribution, and shipping software in the AI era. Subscribe to my newsletter to follow along.
