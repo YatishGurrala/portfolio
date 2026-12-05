@@ -208,6 +208,23 @@ export interface ProductMediaItem {
   isRealScreenshot?: boolean;
 }
 
+export interface ProductShowcaseItem {
+  id: string;
+  src: string;
+  title: string;
+  caption: string;
+  alt: string;
+  width: number;
+  height: number;
+  kind?: "promotional" | "screenshot";
+}
+
+export interface ProductShowcaseTheme {
+  accentFrom: string;
+  accentTo: string;
+  glowRgba: string;
+}
+
 export interface ProductMedia {
   logoSrc?: string;
   logoMark: string;
@@ -221,6 +238,8 @@ export interface ProductMedia {
   hasRealCover?: boolean;
   demoVideoUrl?: string;
   gallery: ProductMediaItem[];
+  showcase?: ProductShowcaseItem[];
+  showcaseTheme?: ProductShowcaseTheme;
 }
 
 export interface Product {

@@ -181,3 +181,82 @@ code[data-theme*=" "] span {
 .dark code[data-theme*=" "] span {
   color: var(--shiki-dark);
 }
+
+/* 3D Revolving Product Showcase Stage & Lightbox Dialog */
+.product-orbit-stage {
+  --orbit-rx: 48px;
+  --orbit-rz: 75px;
+  --orbit-lift: -6px;
+  --orbit-card-w: 84%;
+}
+
+@media (min-width: 640px) {
+  .product-orbit-stage {
+    --orbit-rx: 138px;
+    --orbit-rz: 120px;
+    --orbit-lift: -10px;
+    --orbit-card-w: 68%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-orbit-stage {
+    --orbit-rx: 215px;
+    --orbit-rz: 170px;
+    --orbit-lift: -12px;
+    --orbit-card-w: min(630px, 64%);
+  }
+}
+
+@media (min-width: 1280px) {
+  .product-orbit-stage {
+    --orbit-rx: 252px;
+    --orbit-rz: 185px;
+    --orbit-lift: -14px;
+    --orbit-card-w: 650px;
+  }
+}
+
+.product-orbit-viewport {
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.product-orbit-ring {
+  transform-style: preserve-3d;
+}
+
+.product-orbit-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--orbit-card-w);
+  aspect-ratio: 16 / 9;
+  transform:
+    translate(-50%, -50%)
+    translate3d(
+      calc(var(--sin, 0) * var(--orbit-rx)),
+      calc((1 - var(--cos, 1)) * var(--orbit-lift)),
+      calc((var(--cos, 1) - 1) * var(--orbit-rz))
+    )
+    rotateY(calc(var(--sin, 0) * -20deg))
+    scale(var(--orbit-scale, 1));
+  will-change: transform, opacity;
+}
+
+dialog.showcase-lightbox:modal {
+  overscroll-behavior: contain;
+  width: min(94vw, 72rem);
+  max-width: min(94vw, 72rem);
+  max-height: 92dvh;
+  margin: auto;
+}
+
+dialog.showcase-lightbox::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(10, 10, 9, 0.8);
+  backdrop-filter: blur(8px);
+}

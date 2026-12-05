@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { MediaGallery } from "@/components/media/media-gallery";
+import { ProductOrbitGallery } from "@/components/media/product-orbit-gallery";
 import { ProductVisual } from "@/components/media/product-visual";
 import { ButtonLink } from "@/components/ui/button-link";
 import { buildSoftwareApplicationSchema } from "@/lib/catalog-utils";
@@ -158,24 +159,32 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
             </div>
 
-            <div className="surface p-3 sm:p-4">
-              <ProductVisual
-                title={product.name}
-                subtitle={product.tagline}
-                categoryLabel={product.category}
-                statusLabel={product.statusLabel}
-                media={product.media}
-                aspectClass="aspect-[16/9]"
-                priority
-                sizes="(min-width: 1280px) 1100px, 100vw"
+            {product.media?.showcase && product.media.showcase.length > 0 ? (
+              <ProductOrbitGallery
+                productName={product.name}
+                items={product.media.showcase}
+                theme={product.media.showcaseTheme}
               />
-            </div>
+            ) : (
+              <div className="surface p-3 sm:p-4">
+                <ProductVisual
+                  title={product.name}
+                  subtitle={product.tagline}
+                  categoryLabel={product.category}
+                  statusLabel={product.statusLabel}
+                  media={product.media}
+                  aspectClass="aspect-[16/9]"
+                  priority
+                  sizes="(min-width: 1280px) 1100px, 100vw"
+                />
+              </div>
+            )}
           </div>
 
           <MediaGallery
             items={product.media?.gallery || []}
             demoVideoUrl={product.media?.demoVideoUrl}
-            heading="Product screenshots"
+            heading="Authentic product screenshots"
           />
 
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">

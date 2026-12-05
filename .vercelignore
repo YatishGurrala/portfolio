@@ -1,0 +1,6 @@
+# Standard ignores + root-only /Products/ raw source folder
+/node_modules
+/.next
+/out
+/.git
+/Products/
