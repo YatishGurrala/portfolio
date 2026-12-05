@@ -355,6 +355,35 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
         assert.ok(fs.existsSync(galleryPath), `Missing gallery asset on disk: ${galleryPath}`);
         assert.equal(item.isRealScreenshot, true);
       }
+
+      const expectedShowcaseLeadSrc: Record<string, string> = {
+        "resumeloop-ai": "/images/projects/resumeloop-ai/showcase-job-search-companion.webp",
+        citegpt: "/images/projects/citegpt/showcase-ai-website-assistant.webp",
+        "calsnap-ai": "/images/projects/calsnap-ai/showcase-calorie-tracking.webp",
+      };
+      const expectedShowcaseCounts: Record<string, number> = {
+        "resumeloop-ai": 5,
+        citegpt: 4,
+        "calsnap-ai": 4,
+      };
+      const showcase = product.media.showcase;
+      assert.ok(showcase, `Product ${product.slug} should define 3D showcase promotional visuals`);
+      assert.equal(
+        showcase.length,
+        expectedShowcaseCounts[product.slug],
+        `Unexpected showcase count for ${product.slug}`
+      );
+      assert.equal(
+        showcase[0]?.src,
+        expectedShowcaseLeadSrc[product.slug],
+        `Unexpected initial featured showcase image for ${product.slug}`
+      );
+      for (const slide of showcase) {
+        const slidePath = path.resolve("./public", slide.src.replace(/^\/+/, ""));
+        assert.ok(fs.existsSync(slidePath), `Missing showcase asset on disk: ${slidePath}`);
+        assert.equal(slide.kind, "promotional");
+        assert.ok(slide.width > 0 && slide.height > 0);
+      }
     }
 
     // Techbckp retains honest branded fallback until a real site screenshot is supplied

@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local raw promotional source PNGs (optimized WebPs live in public/images/projects/)
+/Products/
