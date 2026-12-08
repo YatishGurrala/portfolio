@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { MediaGallery } from "@/components/media/media-gallery";
 import { ProductOrbitGallery } from "@/components/media/product-orbit-gallery";
 import { ProductVisual } from "@/components/media/product-visual";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -180,13 +179,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
             )}
           </div>
-
-          <MediaGallery
-            items={product.media?.gallery || []}
-            demoVideoUrl={product.media?.demoVideoUrl}
-            heading="Authentic product screenshots"
-            variant={product.slug === "resumeloop-ai" ? "editorial" : "default"}
-          />
 
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
             <article className="grid-card space-y-4">

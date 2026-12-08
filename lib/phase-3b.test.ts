@@ -630,7 +630,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
       'publishedAt: "2026-11-20"',
       'updatedAt: "2026-11-24"',
       'publicationStatus: "published"',
-      'coverImage: "/images/projects/citegpt/cover.webp"',
+      'coverImage: "/images/projects/citegpt/showcase-trusted-answers.webp"',
       'coverAlt: "CiteGPT interface preview"',
       "tags:",
       '  - "Systems"',
@@ -663,7 +663,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
       "| Product Building | Validate before scaling |",
       "| Systems | Ship every week |",
       "",
-      "![CiteGPT live assistant](/images/projects/citegpt/cover.webp)",
+      "![CiteGPT live assistant](/images/projects/citegpt/showcase-trusted-answers.webp)",
     ].join("\n");
 
     const article = parseMdxArticleSource(fixtureMdx, "systems-over-motivation-fixture.mdx");
@@ -688,7 +688,7 @@ test("Phase 3B — Content, Audience Growth & Distribution Regression Suite", as
     // GFM table, blockquote, and lazy-loaded image rendered
     assert.ok(html.includes("<table"));
     assert.ok(html.includes("<blockquote"));
-    assert.ok(html.includes('src="/images/projects/citegpt/cover.webp"'));
+    assert.ok(html.includes('src="/images/projects/citegpt/showcase-trusted-answers.webp"'));
     assert.ok(html.includes('loading="lazy"'));
 
     // Related products & articles resolution

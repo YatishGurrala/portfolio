@@ -18,7 +18,7 @@ const PROJECT_ACCENTS: Record<
     to: "#0ea5e9",
     mark: "CG",
     logoSrc: "/images/projects/citegpt/logo.png",
-    coverKind: "desktop",
+    coverKind: "showcase",
   },
   "resumeloop-ai": {
     from: "#10b981",
@@ -32,7 +32,7 @@ const PROJECT_ACCENTS: Record<
     to: "#10b981",
     mark: "CS",
     logoSrc: "/images/projects/calsnap-ai/logo.png",
-    coverKind: "mobile",
+    coverKind: "showcase",
   },
   techbckp: { from: "#141413", to: "#64748b", mark: "TB" },
   "retail-pickup-application": { from: "#10b981", to: "#334155", mark: "RP" },
@@ -62,9 +62,11 @@ export function buildProjectCardMedia(project: Project): ProductMedia {
     coverSrc: isRealRasterCover ? project.thumbnail : undefined,
     coverAlt: isConceptual
       ? `${project.title} conceptual architecture illustration`
-      : resolvedKind === "mobile"
-        ? `${project.title} mobile application screen`
-        : `${project.title} interface screenshot`,
+      : resolvedKind === "showcase"
+        ? `${project.title} promotional showcase illustration`
+        : resolvedKind === "mobile"
+          ? `${project.title} mobile application screen`
+          : `${project.title} interface screenshot`,
     coverKind: resolvedKind,
     hasRealCover: isRealRasterCover,
     gallery: [],

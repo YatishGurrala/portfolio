@@ -9,7 +9,7 @@ export const projects: Project[] = [
       "A B2B SaaS platform that trains custom AI chatbots on business website sitemaps, documents, and FAQs. It enables visitors to receive instant, citation-backed answers grounded in verified facts, while capturing contactable business leads directly inside the chat flow.",
     category: "AI and SaaS",
     tags: ["Next.js", "TypeScript", "RAG", "Embeddable widget", "Lead capture", "pgvector"],
-    thumbnail: "/images/projects/citegpt/cover.webp",
+    thumbnail: "/images/projects/citegpt/showcase-trusted-answers.webp",
     featured: true,
     caseStudyUrl: "/projects/citegpt",
     confidentiality: {
@@ -50,20 +50,7 @@ export const projects: Project[] = [
       { title: "Brevo Transactional Emails", description: "Send user verification and password-reset messaging using transactional email APIs." },
       { title: "Resilient Lead Capture", description: "Extract customer contact details and intents directly within the visitor chat flow." },
     ],
-    screenshots: [
-      {
-        src: "/images/projects/citegpt/cover.webp",
-        alt: "CiteGPT live embeddable website chatbot widget interface",
-        caption: "Live CiteGPT assistant widget answering visitor questions directly inside a business website.",
-        type: "desktop",
-      },
-      {
-        src: "/images/projects/citegpt/dashboard.webp",
-        alt: "CiteGPT workspace analytics dashboard showing conversations, leads captured, resolution rate, and top chatbots",
-        caption: "CiteGPT workspace dashboard tracking conversation volume, leads captured, resolution rate, and active chatbots.",
-        type: "desktop",
-      },
-    ],
+    screenshots: [],
     architecture: [
       { label: "Frontend", items: ["Next.js 16 App Router", "React 19 Server/Client Components", "Tailwind CSS", "Lucide Icons"] },
       { label: "Backend", items: ["Next.js Route Handlers (API endpoints)", "Prisma Client ORM mapping layer"] },
@@ -118,7 +105,7 @@ export const projects: Project[] = [
       "A career operating system designed to eliminate fragmented job-search workflows. It replaces scattered spreadsheets, folders of document versions, and generic ChatGPT prompts with a unified platform for PDF parsing, dynamic AI-based resume alignment, cover letter generation, and Kanban application tracking.",
     category: "AI and SaaS",
     tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "PostgreSQL", "OpenAI", "Document Parsing"],
-    thumbnail: "/images/projects/resumeloop-ai/cover.webp",
+    thumbnail: "/images/projects/resumeloop-ai/showcase-job-search-companion.webp",
     featured: true,
     caseStudyUrl: "/projects/resumeloop-ai",
     confidentiality: {
@@ -156,20 +143,7 @@ export const projects: Project[] = [
       { title: "Context-Grounded Tailoring", description: "Draft targeted bullet points and cover letters that align base accomplishments to specific job requirements." },
       { title: "Kanban Tracking Pipeline", description: "Organize applications across stages (Saved, Ready, Applied, Interviewing, Offer) in a clean dashboard." },
     ],
-    screenshots: [
-      {
-        src: "/images/projects/resumeloop-ai/cover.webp",
-        alt: "ResumeLoopAI resume tailoring workflow and keyword match dashboard",
-        caption: "Resume tailoring workflow comparing a target job description, tailored resume edits, keyword match score, and suggested bullet improvements.",
-        type: "desktop",
-      },
-      {
-        src: "/images/projects/resumeloop-ai/tracker.webp",
-        alt: "ResumeLoopAI Kanban job application tracker board",
-        caption: "Unified Kanban job-search board spanning Wishlist, Applied, Interview, Offer, and Rejected stages.",
-        type: "desktop",
-      },
-    ],
+    screenshots: [],
     architecture: [
       { label: "Frontend", items: ["Next.js App Router", "React 18 Server/Client Components", "Tailwind CSS", "Lucide React Icons"] },
       { label: "Backend", items: ["Next.js Route Handlers (API endpoints)", "Node.js stream-based file processing"] },
@@ -215,7 +189,7 @@ export const projects: Project[] = [
       "A cross-platform mobile nutrition tracking product built with Flutter, Clean Architecture, and Firebase. Uses Google Gemini AI vision via Cloud Functions to analyze meal photos and nutrition labels into editable macronutrient breakdowns.",
     category: "Mobile Apps",
     tags: ["Mobile App", "Flutter", "Dart", "Gemini AI", "Firebase", "Clean Architecture", "Computer Vision"],
-    thumbnail: "/images/projects/calsnap-ai/cover.webp",
+    thumbnail: "/images/projects/calsnap-ai/showcase-calorie-tracking.webp",
     featured: true,
     caseStudyUrl: "/projects/calsnap-ai",
     confidentiality: {
@@ -255,26 +229,7 @@ export const projects: Project[] = [
       { title: "Editable Review Workflow", description: "Interactive breakdown cards allowing users to adjust items and portion estimates before confirming." },
       { title: "Health & Progress Analytics", description: "Visual macro distributions, daily calorie trend charts via fl_chart, and water intake tracking." },
     ],
-    screenshots: [
-      {
-        src: "/images/projects/calsnap-ai/cover.webp",
-        alt: "CalSnapAI mobile Today screen showing calories remaining, macro rings, hydration, and recent meals",
-        caption: "Daily nutrition dashboard displaying remaining calories, protein/carbs/fat progress rings, water intake, and logged meals.",
-        type: "mobile",
-      },
-      {
-        src: "/images/projects/calsnap-ai/welcome.webp",
-        alt: "CalSnapAI mobile onboarding screen",
-        caption: "Photo-first onboarding screen introducing instant AI nutrition logging.",
-        type: "mobile",
-      },
-      {
-        src: "/images/projects/calsnap-ai/progress.webp",
-        alt: "CalSnapAI Progress screen with streak counter and goal trend chart",
-        caption: "Progress analytics view tracking daily streaks and goal trends.",
-        type: "mobile",
-      },
-    ],
+    screenshots: [],
     architecture: [
       { label: "Mobile Client", items: ["Flutter 3.24+ (Dart ^3.6)", "flutter_bloc & provider", "get_it Service Locator", "fl_chart & mobile_scanner"] },
       { label: "Backend & Cloud", items: ["Firebase Cloud Functions (Node.js)", "Cloud Firestore (Offline Cache)", "Firebase Storage"] },

@@ -311,7 +311,7 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
     assert.ok(!first.url.endsWith(".svg"));
   });
 
-  await suite.test("11. Confidential enterprise visuals and verified product screenshots exist on disk", () => {
+  await suite.test("11. Confidential enterprise visuals, promotional showcases, and screenshot removal policy hold on disk", () => {
     const enterpriseSlugs = [
       "retail-pickup-application",
       "seller-management-application",
@@ -328,12 +328,29 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
       assert.ok(fs.existsSync(diskPath), `Missing conceptual PNG on disk: ${diskPath}`);
     }
 
+    const restrictedInternalAssets = [
+      "images/projects/resumeloop-ai/cover.webp",
+      "images/projects/resumeloop-ai/tracker.webp",
+      "images/projects/citegpt/cover.webp",
+      "images/projects/citegpt/dashboard.webp",
+      "images/projects/calsnap-ai/cover.webp",
+      "images/projects/calsnap-ai/welcome.webp",
+      "images/projects/calsnap-ai/progress.webp",
+    ];
+    for (const relPath of restrictedInternalAssets) {
+      assert.equal(
+        fs.existsSync(path.resolve("./public", relPath)),
+        false,
+        `Restricted internal screenshot must not remain publicly accessible in public/${relPath}`
+      );
+    }
+
     for (const product of products) {
       assert.ok(product.media, `Product ${product.slug} should define media metadata`);
       assert.equal(
         product.media.hasRealCover,
         true,
-        `Product ${product.slug} should have a verified real cover screenshot`
+        `Product ${product.slug} should have a verified promotional cover`
       );
       assert.ok(product.media.coverSrc, `Product ${product.slug} missing coverSrc`);
       assert.match(
@@ -349,11 +366,19 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
         assert.ok(fs.existsSync(logoPath), `Missing product logo on disk: ${logoPath}`);
       }
 
-      assert.ok(product.media.gallery.length >= 2, `Product ${product.slug} should include gallery visuals`);
-      for (const item of product.media.gallery) {
-        const galleryPath = path.resolve("./public", item.src.replace(/^\/+/, ""));
-        assert.ok(fs.existsSync(galleryPath), `Missing gallery asset on disk: ${galleryPath}`);
-        assert.equal(item.isRealScreenshot, true);
+      assert.equal(
+        product.media.gallery.length,
+        0,
+        `Product ${product.slug} must not expose internal screenshot gallery items`
+      );
+
+      const caseStudyProject = projects.find((p) => p.slug === product.caseStudySlug);
+      if (caseStudyProject) {
+        assert.equal(
+          caseStudyProject.screenshots.length,
+          0,
+          `Project case study ${caseStudyProject.slug} must not expose internal screenshots`
+        );
       }
 
       const expectedShowcaseLeadSrc: Record<string, string> = {
@@ -392,12 +417,12 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
     assert.ok(techbckp.thumbnail.endsWith(".svg"));
   });
 
-  await suite.test("12. Project visual framing distinguishes real product screenshots from confidential conceptual art", () => {
+  await suite.test("12. Project visual framing distinguishes promotional product visuals from confidential conceptual art", () => {
     const { buildProjectCardMedia } = require("../components/projects/project-card");
 
     const citeGptMedia = buildProjectCardMedia(projects.find((p) => p.slug === "citegpt")!);
     assert.equal(citeGptMedia.hasRealCover, true);
-    assert.equal(citeGptMedia.coverKind, "desktop");
+    assert.equal(citeGptMedia.coverKind, "showcase");
 
     const resumeLoopMedia = buildProjectCardMedia(projects.find((p) => p.slug === "resumeloop-ai")!);
     assert.equal(resumeLoopMedia.hasRealCover, true);
@@ -405,7 +430,7 @@ test("Phase 3A — Personal Brand, Products & Storefront Regression Suite", asyn
 
     const calSnapMedia = buildProjectCardMedia(projects.find((p) => p.slug === "calsnap-ai")!);
     assert.equal(calSnapMedia.hasRealCover, true);
-    assert.equal(calSnapMedia.coverKind, "mobile");
+    assert.equal(calSnapMedia.coverKind, "showcase");
 
     const techbckpMedia = buildProjectCardMedia(projects.find((p) => p.slug === "techbckp")!);
     assert.equal(techbckpMedia.hasRealCover, false);

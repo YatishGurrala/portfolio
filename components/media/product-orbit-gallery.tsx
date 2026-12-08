@@ -633,13 +633,14 @@ export function ProductOrbitGallery({
           <p className="text-sm font-medium text-[var(--foreground)] sm:text-base">
             {activeItem.title}
           </p>
-          <span className="mono-label rounded-full border border-black/10 bg-black/[0.03] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.14em] text-[var(--muted)] dark:border-white/15 dark:bg-white/[0.05]">
-            Promotional illustration
-          </span>
         </div>
 
         <p className="max-w-2xl text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
           {activeItem.caption}
+        </p>
+
+        <p className="mono-label text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]/85">
+          Product illustration
         </p>
 
         {/* Minimal tactile controls bar: Pause/Play, Prev, Dots, Next, Expand */}
@@ -778,14 +779,9 @@ export function ProductOrbitGallery({
           <div className="flex max-h-[90dvh] flex-col">
             <div className="flex items-center justify-between gap-4 border-b border-black/10 px-4 py-3.5 dark:border-white/10 sm:px-6">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="mono-label text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                    {productName} · {(lightboxIndex ?? 0) + 1} / {total}
-                  </span>
-                  <span className="mono-label rounded-full border border-black/10 bg-black/[0.04] px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] dark:border-white/15 dark:bg-white/[0.06]">
-                    Promotional illustration
-                  </span>
-                </div>
+                <span className="mono-label text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">
+                  {productName} · {(lightboxIndex ?? 0) + 1} / {total} · Product illustration
+                </span>
                 <h1
                   id={lightboxHeadingId}
                   className="mt-0.5 truncate text-base font-semibold sm:text-lg"

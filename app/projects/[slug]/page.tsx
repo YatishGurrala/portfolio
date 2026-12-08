@@ -240,14 +240,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </div>
           </article>
 
-          <MediaGallery
-            items={galleryItems}
-            heading={
-              project.confidentiality.status === "limited"
-                ? "Conceptual architecture visual"
-                : "Screenshots and visuals"
-            }
-          />
+          {galleryItems.length > 0 ? (
+            <MediaGallery
+              items={galleryItems}
+              heading={
+                project.confidentiality.status === "limited"
+                  ? "Conceptual architecture visual"
+                  : "Screenshots and visuals"
+              }
+            />
+          ) : null}
 
           <article className="space-y-6">
             <h2 className="text-2xl font-semibold tracking-tight">Technical architecture</h2>

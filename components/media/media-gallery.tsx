@@ -14,9 +14,9 @@ interface MediaGalleryProps {
   variant?: "default" | "editorial";
 }
 
-function getBadgeLabel(item: ProductMediaItem): string {
+function getConceptualLabel(item: ProductMediaItem): string | null {
   const isConceptual = item.kind === "conceptual" || item.kind === "diagram";
-  return isConceptual ? "Conceptual illustration" : `${item.kind} screenshot`;
+  return isConceptual ? "Product illustration" : null;
 }
 
 function ExpandIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
@@ -111,7 +111,7 @@ function GalleryCard({
           <button
             type="button"
             onClick={onExpand}
-            aria-label={`Expand ${item.title || item.caption || getBadgeLabel(item)}`}
+            aria-label={`Expand ${item.title || item.caption || item.alt}`}
             style={{ touchAction: "manipulation" }}
             className="absolute right-3 bottom-3 inline-flex min-h-8 items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-neutral-900 shadow-sm backdrop-blur-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 dark:border-white/15 dark:bg-neutral-950/85 dark:text-neutral-100 dark:hover:bg-neutral-900"
           >
@@ -121,16 +121,22 @@ function GalleryCard({
         ) : null}
       </div>
 
-      <figcaption className="space-y-2 p-5 text-sm leading-7 text-slate-600 dark:text-slate-300">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mono-label rounded-full border border-slate-200/80 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.16em] text-slate-600 dark:border-white/10 dark:text-slate-300">
-            {getBadgeLabel(item)}
-          </span>
-        </div>
-        {item.title ? (
-          <p className="font-semibold text-[var(--foreground)]">{item.title}</p>
+      <figcaption className="space-y-1.5 p-5 sm:p-6">
+        {getConceptualLabel(item) ? (
+          <p className="mono-label text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">
+            {getConceptualLabel(item)}
+          </p>
         ) : null}
-        {item.caption ? <p>{item.caption}</p> : null}
+        {item.title ? (
+          <h3 className="text-base font-semibold tracking-tight text-[var(--foreground)] sm:text-lg">
+            {item.title}
+          </h3>
+        ) : null}
+        {item.caption ? (
+          <p className="text-sm leading-relaxed text-[var(--muted)]">
+            {item.caption}
+          </p>
+        ) : null}
       </figcaption>
     </figure>
   );
@@ -193,11 +199,11 @@ function EditorialFeatureScreenshot({
 
       <figcaption className="flex flex-col gap-3 px-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div className="max-w-3xl space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="mono-label rounded-full border border-black/10 bg-black/[0.03] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] dark:border-white/14 dark:bg-white/[0.04]">
-              {getBadgeLabel(item)}
-            </span>
-          </div>
+          {getConceptualLabel(item) ? (
+            <p className="mono-label text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">
+              {getConceptualLabel(item)}
+            </p>
+          ) : null}
           {item.title ? (
             <h3 className="text-lg font-semibold tracking-tight text-[var(--foreground)] sm:text-xl">
               {item.title}
@@ -381,9 +387,11 @@ export function MediaGallery({
                     <span className="mono-label text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">
                       {(lightboxIndex ?? 0) + 1} / {total}
                     </span>
-                    <span className="mono-label rounded-full border border-black/10 bg-black/[0.04] px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] dark:border-white/15 dark:bg-white/[0.06]">
-                      {getBadgeLabel(activeLightboxItem)}
-                    </span>
+                    {getConceptualLabel(activeLightboxItem) ? (
+                      <span className="mono-label text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                        · {getConceptualLabel(activeLightboxItem)}
+                      </span>
+                    ) : null}
                   </div>
                   <h1
                     id={lightboxHeadingId}
