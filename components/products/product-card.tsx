@@ -1,5 +1,9 @@
 import Link from "next/link";
 
+import {
+  ProductBrandBanner,
+  supportsMinimalBrandBanner,
+} from "@/components/media/product-brand-banner";
 import { ProductVisual } from "@/components/media/product-visual";
 import { ButtonLink } from "@/components/ui/button-link";
 import type { Product } from "@/data/types";
@@ -20,14 +24,18 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         href={`/products/${product.slug}`}
         className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-500"
       >
-        <ProductVisual
-          title={product.name}
-          subtitle={product.tagline}
-          categoryLabel={product.category}
-          statusLabel={product.statusLabel}
-          media={product.media}
-          priority={priority}
-        />
+        {supportsMinimalBrandBanner(product.slug) ? (
+          <ProductBrandBanner product={product} priority={priority} />
+        ) : (
+          <ProductVisual
+            title={product.name}
+            subtitle={product.tagline}
+            categoryLabel={product.category}
+            statusLabel={product.statusLabel}
+            media={product.media}
+            priority={priority}
+          />
+        )}
       </Link>
 
       <div className="space-y-3 px-1">
