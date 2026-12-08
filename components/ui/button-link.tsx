@@ -15,6 +15,7 @@ interface ButtonLinkProps {
   analyticsProps?: Record<string, unknown>;
   analyticsKey?: string;
   referralCampaign?: string;
+  className?: string;
 }
 
 export function ButtonLink({
@@ -26,10 +27,15 @@ export function ButtonLink({
   analyticsProps,
   analyticsKey,
   referralCampaign,
+  className: extraClassName = "",
 }: ButtonLinkProps) {
   const isPrimary = variant === "primary";
-  const className =
-    "inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500";
+  const className = [
+    "inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500",
+    extraClassName,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const style = isPrimary
     ? {
         backgroundColor: "var(--button-primary-bg)",

@@ -72,33 +72,53 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         </div>
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2.5 px-1 pt-1">
-        {validLiveUrl ? (
-          <ButtonLink
-            href={validLiveUrl}
-            external
-            referralCampaign="product_card"
-            analyticsEvent="product_outbound_click"
-            analyticsProps={{ product: product.slug, placement: "card" }}
-            analyticsKey={`product-card-${product.slug}`}
-          >
-            Visit Product ↗
-          </ButtonLink>
-        ) : (
-          <ButtonLink href={`/products/${product.slug}`}>Explore Overview</ButtonLink>
-        )}
-        {validLiveUrl ? (
-          <ButtonLink href={`/products/${product.slug}`} variant="secondary">
-            Overview
-          </ButtonLink>
-        ) : null}
+      <div className="mt-auto space-y-3 px-1 pt-2">
+        <div className={validLiveUrl ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-1"}>
+          {validLiveUrl ? (
+            <>
+              <ButtonLink
+                href={validLiveUrl}
+                external
+                referralCampaign="product_card"
+                analyticsEvent="product_outbound_click"
+                analyticsProps={{ product: product.slug, placement: "card" }}
+                analyticsKey={`product-card-${product.slug}`}
+                className="w-full whitespace-nowrap !px-3.5 !py-2.5 text-center"
+              >
+                Visit Product ↗
+              </ButtonLink>
+              <ButtonLink
+                href={`/products/${product.slug}`}
+                variant="secondary"
+                className="w-full whitespace-nowrap !px-3.5 !py-2.5 text-center"
+              >
+                Overview
+              </ButtonLink>
+            </>
+          ) : (
+            <ButtonLink
+              href={`/products/${product.slug}`}
+              className="w-full whitespace-nowrap !px-4 !py-2.5 text-center"
+            >
+              Explore Overview →
+            </ButtonLink>
+          )}
+        </div>
+
         {product.caseStudySlug ? (
-          <Link
-            href={`/projects/${product.caseStudySlug}`}
-            className="ml-auto text-xs font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-neutral-950 dark:text-neutral-300 dark:decoration-neutral-700 dark:hover:text-white"
-          >
-            Case study →
-          </Link>
+          <div className="border-t border-neutral-200/75 pt-3 dark:border-white/10">
+            <Link
+              href={`/projects/${product.caseStudySlug}`}
+              className="group inline-flex w-full items-center justify-between text-xs font-medium text-neutral-600 transition-colors hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
+            >
+              <span className="underline decoration-neutral-300 underline-offset-4 transition-colors group-hover:decoration-neutral-500 dark:decoration-neutral-700">
+                Engineering case study
+              </span>
+              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
+                →
+              </span>
+            </Link>
+          </div>
         ) : null}
       </div>
     </article>
