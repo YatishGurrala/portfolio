@@ -32,7 +32,7 @@ export const products: Product[] = [
     featured: true,
     thumbnail: "/images/projects/resumeloop-ai/cover.webp",
     media: {
-      logoSrc: "/images/projects/resumeloop-ai/logo.png",
+      logoSrc: "/images/projects/resumeloop-ai/logo-mark.png",
       logoMark: "RL",
       accentFrom: "#10b981",
       accentTo: "#0ea5e9",

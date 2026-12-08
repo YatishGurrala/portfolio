@@ -143,12 +143,12 @@ export function ProductBrandBanner({ product, priority = false }: ProductBrandBa
       <div className="relative z-10 flex h-full w-full items-center justify-center p-4 sm:p-5">
         {variant === "resumeloop" && product.media?.logoSrc ? (
           <div className="flex min-h-[60px] items-center justify-center gap-2.5 rounded-2xl border border-blue-950/[0.07] bg-white/82 px-4 py-2.5 shadow-[0_18px_42px_-14px_rgba(37,99,235,0.26)] backdrop-blur-md transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.035] dark:border-white/[0.14] dark:bg-neutral-950/72 dark:shadow-[0_20px_48px_-14px_rgba(59,130,246,0.36)] sm:min-h-[66px] sm:gap-3 sm:px-5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-xs ring-1 ring-blue-950/[0.06] sm:h-9 sm:w-9 sm:rounded-xl sm:p-1.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#fefeff] p-0.5 shadow-xs ring-1 ring-blue-950/[0.08] sm:h-9 sm:w-9 sm:rounded-xl">
               <Image
                 src={product.media.logoSrc}
                 alt={`${product.name} logo`}
-                width={192}
-                height={192}
+                width={384}
+                height={384}
                 priority={priority}
                 sizes="36px"
                 className="h-full w-full object-contain"
@@ -156,7 +156,7 @@ export function ProductBrandBanner({ product, priority = false }: ProductBrandBa
             </span>
             <span className="text-[1.18rem] font-bold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-[1.32rem]">
               ResumeLoop
-              <span className="text-[#0264ff] dark:text-sky-400">AI</span>
+              <span className="text-[#0264ff] dark:text-sky-400">Ai</span>
             </span>
           </div>
         ) : variant === "citegpt" && product.media?.logoSrc ? (
