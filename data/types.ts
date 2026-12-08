@@ -201,8 +201,11 @@ export interface ProductMediaItem {
   id: string;
   src: string;
   darkSrc?: string;
+  title?: string;
   alt: string;
   caption?: string;
+  width?: number;
+  height?: number;
   kind: "desktop" | "mobile" | "conceptual" | "diagram";
   /** True only for real product screenshots (not conceptual diagrams or placeholders). */
   isRealScreenshot?: boolean;

@@ -185,6 +185,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             items={product.media?.gallery || []}
             demoVideoUrl={product.media?.demoVideoUrl}
             heading="Authentic product screenshots"
+            variant={product.slug === "resumeloop-ai" ? "editorial" : "default"}
           />
 
           <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
