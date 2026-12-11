@@ -292,3 +292,22 @@ export interface DigitalProduct {
   displayOrder: number;
 }
 
+export interface EnterpriseBrandItem {
+  id: "usaa" | "walmart" | "prometric" | "gap";
+  name: string;
+  logoSrc: string;
+  logoWidth: number;
+  logoHeight: number;
+  maxHeightClass: string;
+}
+
+export interface EnterpriseDomainHighlight {
+  title: string;
+}
+
+export interface EducationEntry {
+  degree: string;
+  institution: string;
+  level: string;
+}
+

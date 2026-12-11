@@ -1,73 +1,69 @@
+import { EnterpriseLogosStrip } from "@/components/sections/enterprise-experience-showcase";
+import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { buildMetadata } from "@/lib/metadata";
+import { education, enterpriseDomainHighlights } from "@/data/experience";
 import { getContentRepository } from "@/lib/content-repository";
+import { buildMetadata } from "@/lib/metadata";
+import { isValidMailtoUrl } from "@/lib/url-validation";
 
 export const metadata = buildMetadata({
   title: "About Yatish Gurrala | Engineer, Founder & Creator",
   description:
-    "Learn about Yatish Gurrala's engineering career, founder journey across ResumeLoopAI, CiteGPT, CalSnapAI, and Techbckp, and technical experience in Android, Kotlin, Flutter, Next.js, and SaaS.",
+    "Learn about Yatish Gurrala — Engineer, Founder, and Creator bridging enterprise software engineering experience with independent AI SaaS, mobile apps, and digital products.",
   path: "/about",
 });
 
 const aboutPillars = [
   {
-    title: "Professional introduction",
-    body: "I build practical digital products across AI, SaaS, Android, and web — combining hands-on software delivery with product thinking and business context.",
+    title: "Founder journey",
+    body: "Through products like ResumeLoopAI, CiteGPT, CalSnapAI, and Techbckp, I focus on building practical software that solves real business and customer problems.",
   },
   {
     title: "Product-building philosophy",
     body: "The goal is not to add more features than necessary. The goal is to create a clearer path from idea to usable product while keeping architecture and delivery decisions responsible.",
   },
   {
-    title: "Founder journey",
-    body: "Through products like CiteGPT, ResumeLoopAI, and Techbckp, I am building a portfolio that reflects both execution and product ownership, not only implementation tasks.",
+    title: "Corporate engineering roots",
+    body: "Years of building mission-critical mobile and enterprise software across U.S. organizations shape the rigor, reliability, and architectural judgment behind every product I ship.",
   },
   {
-    title: "Project and product management",
-    body: "I work across discovery, requirements planning, delivery sequencing, architecture discussions, implementation, testing, deployment, and ongoing refinement.",
+    title: "Architecture & execution",
+    body: "From system design and mobile architecture to CI/CD automation and production release, I treat engineering quality as the foundation for long-term product trust.",
   },
 ];
-
-const experienceAreas = [
-  "Android engineering",
-  "AI products",
-  "SaaS development",
-  "Full-stack applications",
-  "Product management",
-  "Operations",
-  "Startup development",
-];
-
-function formatWorkDate(dateStr?: string, current?: boolean) {
-  if (current) return "Present";
-  if (!dateStr) return "";
-  const [year, month] = dateStr.split("-");
-  const monthNames = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-  ];
-  const monthIdx = parseInt(month, 10) - 1;
-  return `${monthNames[monthIdx] || ""} ${year}`;
-}
 
 export default async function AboutPage() {
   const repository = await getContentRepository();
-  const siteConfig = await repository.getSiteProfile();
-  const experiences = await repository.getPublishedExperiences();
-  const skillCategories = await repository.getSkillCategories();
+  const [siteConfig, skillCategories, contactConfig] = await Promise.all([
+    repository.getSiteProfile(),
+    repository.getSkillCategories(),
+    repository.getContactConfig(),
+  ]);
 
   if (!siteConfig) {
     return null;
   }
 
+  const safeEmailLink = isValidMailtoUrl(contactConfig?.emailLink)
+    ? contactConfig!.emailLink.trim()
+    : "mailto:hello@yatish.io";
+
   return (
     <section className="section-space">
       <div className="page-shell space-y-12">
-        <SectionHeading
-          eyebrow={`About · ${siteConfig.name}`}
-          title="Engineer, founder, and creator turning ideas into production software"
-          description="Full professional background, verified enterprise mobile experience, founder products, and technical capabilities."
-        />
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <SectionHeading
+            eyebrow={`About · ${siteConfig.name} · Engineer · Founder · Creator`}
+            title="Engineer, founder, and creator turning ideas into production software"
+            description="Applying corporate American engineering experience to build independent AI SaaS platforms, mobile apps, and practical digital products."
+          />
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <ButtonLink href="/products" variant="secondary">
+              Explore Products
+            </ButtonLink>
+            <ButtonLink href="/contact">Get in Touch</ButtonLink>
+          </div>
+        </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
           {aboutPillars.map((pillar) => (
@@ -78,67 +74,81 @@ export default async function AboutPage() {
           ))}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
-          <div className="space-y-6">
-            <article className="surface p-8 sm:p-10">
-              <h2 className="text-2xl font-semibold tracking-tight">Core Competencies</h2>
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {experienceAreas.map((item) => (
-                  <li key={item} className="rounded-full border border-slate-200/70 px-3.5 py-1.5 text-sm dark:border-white/10">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </article>
-
-            <article className="surface p-8 sm:p-10">
-              <h2 className="text-2xl font-semibold tracking-tight">Focus Areas</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                My current focus spans AI product ideas, SaaS workflows, Android product delivery, web applications, and Techbckp service-led execution.
+        {/* Concise Professional Background & Supportive Enterprise Credibility */}
+        <article id="background" className="surface scroll-mt-28 space-y-6 p-7 sm:p-9">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl space-y-2">
+              <p className="eyebrow">Professional background</p>
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Engineering background & domain experience
+              </h2>
+              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
+                Before dedicating my focus to building independent products and consulting, I engineered production software across major U.S. enterprises.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {siteConfig.roleSummary.map((item) => (
-                  <span key={item} className="tag text-xs">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </article>
+            </div>
+            <ButtonLink href="/projects" variant="secondary">
+              View Case Studies →
+            </ButtonLink>
           </div>
 
-          <article className="surface p-8 sm:p-10 space-y-8">
-            <h2 className="text-3xl font-semibold tracking-tight">Work Experience</h2>
-            <div className="relative border-l border-slate-200 pl-6 dark:border-white/10 space-y-8">
-              {experiences.map((exp) => (
-                <div key={exp.organization} className="relative space-y-3">
-                  {/* Timeline Dot */}
-                  <span className="absolute -left-[31px] top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800">
-                    <span className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-white" />
-                  </span>
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <h3 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                      {exp.role} <span className="font-normal text-slate-500">at</span> {exp.organization}
-                    </h3>
-                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                      {formatWorkDate(exp.startDate)} — {formatWorkDate(exp.endDate, exp.current)}
-                    </span>
-                  </div>
-                  {exp.employmentType && (
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{exp.employmentType}</p>
-                  )}
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{exp.summary}</p>
-                  <ul className="list-disc list-inside text-sm text-slate-600 dark:text-slate-300 space-y-1.5 pl-2">
-                    {exp.highlights.map((highlight, index) => (
-                      <li key={index}>{highlight}</li>
-                    ))}
-                  </ul>
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {exp.technologies.map((tech) => (
-                      <span key={tech} className="rounded-full border border-slate-100 bg-slate-50/50 px-3 py-1 text-xs dark:border-white/5 dark:bg-slate-900/50">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+          <EnterpriseLogosStrip />
+
+          <ul className="flex flex-wrap gap-2.5 border-y border-neutral-200/75 py-5 dark:border-white/10">
+            {enterpriseDomainHighlights.map((item) => (
+              <li
+                key={item.title}
+                className="rounded-full border border-neutral-200/80 bg-white/80 px-3.5 py-1.5 text-sm font-medium text-neutral-800 dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-200"
+              >
+                {item.title}
+              </li>
+            ))}
+          </ul>
+
+          <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+            Previously supported organizations represent prior professional and client engineering engagements — not customers, sponsors, or endorsers of independent products.
+          </p>
+        </article>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <article className="surface space-y-5 p-8 sm:p-10">
+            <div className="space-y-1.5">
+              <p className="eyebrow">Brand identity</p>
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Engineer · Founder · Creator
+              </h2>
+            </div>
+            <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
+              My work brings together independent AI SaaS products, cross-platform mobile apps, developer resources, and select consulting through Techbckp.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {siteConfig.roleSummary.map((item) => (
+                <span key={item} className="tag text-xs">
+                  {item}
+                </span>
+              ))}
+            </div>
+          </article>
+
+          <article id="education" className="surface scroll-mt-28 space-y-5 p-8 sm:p-10">
+            <div className="space-y-1.5">
+              <p className="eyebrow">Academic background</p>
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Education</h2>
+            </div>
+            <div className="space-y-4">
+              {education.map((entry) => (
+                <div
+                  key={entry.degree}
+                  className="rounded-2xl border border-neutral-200/80 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.03]"
+                >
+                  <p className="mono-label text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                    {entry.level}
+                  </p>
+                  <h3 className="mt-1 text-base font-semibold leading-snug text-neutral-950 dark:text-white">
+                    {entry.degree}
+                  </h3>
+                  <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                    {entry.institution}
+                  </p>
                 </div>
               ))}
             </div>
@@ -158,6 +168,31 @@ export default async function AboutPage() {
                 </ul>
               </div>
             ))}
+          </div>
+        </article>
+
+        <article className="surface flex flex-col gap-5 px-7 py-9 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-2">
+            <p className="eyebrow">Work together</p>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Interested in product builds, AI tooling, or technical advising?
+            </h2>
+            <p className="max-w-2xl text-sm leading-7 text-neutral-600 dark:text-neutral-300">
+              Reach out via{" "}
+              <a
+                href={safeEmailLink}
+                className="font-medium text-neutral-950 underline decoration-neutral-400 underline-offset-4 dark:text-white"
+              >
+                {safeEmailLink.replace(/^mailto:/i, "")}
+              </a>{" "}
+              or explore my independent products and writing.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/contact">Contact Me</ButtonLink>
+            <ButtonLink href="/products" variant="secondary">
+              Explore Products
+            </ButtonLink>
           </div>
         </article>
       </div>

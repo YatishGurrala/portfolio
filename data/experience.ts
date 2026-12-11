@@ -1,4 +1,9 @@
-import { WorkExperience } from "@/data/types";
+import {
+  EducationEntry,
+  EnterpriseBrandItem,
+  EnterpriseDomainHighlight,
+  WorkExperience,
+} from "@/data/types";
 
 export const experiences: WorkExperience[] = [
   {
@@ -132,4 +137,66 @@ export const experiences: WorkExperience[] = [
     relatedProjectSlugs: ["proctoring-application-migration"],
     featured: false,
   }
+];
+
+/**
+ * Major U.S. enterprise engagements displayed strictly as career background.
+ * Implies no affiliation, sponsorship, or endorsement of independent products.
+ */
+export const enterpriseShowcase: EnterpriseBrandItem[] = [
+  {
+    id: "usaa",
+    name: "USAA",
+    logoSrc: "/images/companies/usaa.svg",
+    logoWidth: 63,
+    logoHeight: 63,
+    maxHeightClass: "max-h-9",
+  },
+  {
+    id: "walmart",
+    name: "Walmart",
+    logoSrc: "/images/companies/walmart.svg",
+    logoWidth: 1024,
+    logoHeight: 241,
+    maxHeightClass: "max-h-6",
+  },
+  {
+    id: "prometric",
+    name: "Prometric",
+    logoSrc: "/images/companies/prometric.png",
+    logoWidth: 296,
+    logoHeight: 134,
+    maxHeightClass: "max-h-8",
+  },
+  {
+    id: "gap",
+    name: "GAP",
+    logoSrc: "/images/companies/gap.svg",
+    logoWidth: 300,
+    logoHeight: 300,
+    maxHeightClass: "max-h-9",
+  },
+];
+
+export const enterpriseDomainHighlights: EnterpriseDomainHighlight[] = [
+  { title: "Enterprise software engineering" },
+  { title: "Mobile application development" },
+  { title: "Financial technology" },
+  { title: "eCommerce and retail" },
+  { title: "Software architecture" },
+  { title: "DevOps and CI/CD automation" },
+  { title: "Independent product development and entrepreneurship" },
+];
+
+export const education: EducationEntry[] = [
+  {
+    degree: "Master of Science in Engineering & Operations Management",
+    institution: "University of New Haven",
+    level: "Graduate Degree",
+  },
+  {
+    degree: "Bachelor of Technology in Information Technology",
+    institution: "Gandhi Institute of Technology and Management",
+    level: "Undergraduate Degree",
+  },
 ];

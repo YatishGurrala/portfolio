@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NewsletterSection } from "@/components/newsletter/newsletter-section";
 import { ProductCard } from "@/components/products/product-card";
 import { ProjectCard } from "@/components/projects/project-card";
+import { EnterpriseExperienceShowcase } from "@/components/sections/enterprise-experience-showcase";
 import { StoreProductCard } from "@/components/store/store-product-card";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -24,7 +25,6 @@ export default async function HomePage() {
     featuredProducts,
     featuredStoreItems,
     publishedProjects,
-    experiences,
     articles,
   ] = await Promise.all([
     repository.getSiteProfile(),
@@ -34,7 +34,6 @@ export default async function HomePage() {
     repository.getFeaturedProducts(),
     repository.getFeaturedStoreItems(),
     repository.getPublishedProjects(),
-    repository.getPublishedExperiences(),
     repository.getPublishedArticles(),
   ]);
 
@@ -179,9 +178,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Products I Have Built */}
+      {/* 2. Enterprise Experience Credibility Strip */}
+      <EnterpriseExperienceShowcase />
+
+      {/* 3. Products I Have Built */}
       {featuredProducts.length > 0 ? (
-        <section id="products" className="section-space pt-6">
+        <section id="products" className="section-space pt-2">
           <div className="page-shell space-y-10">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading
@@ -351,26 +353,9 @@ export default async function HomePage() {
                 All Case Studies
               </ButtonLink>
               <ButtonLink href="/about" variant="secondary">
-                Full Timeline
+                About Me
               </ButtonLink>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-neutral-200/80 py-5 text-sm dark:border-white/10">
-            <span className="mono-label text-xs uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
-              Experience
-            </span>
-            {experiences.map((exp) => (
-              <span
-                key={`${exp.organization}-${exp.startDate}`}
-                className="font-medium text-neutral-800 dark:text-neutral-200"
-              >
-                {exp.organization}
-                <span className="ml-1.5 text-xs font-normal text-neutral-500 dark:text-neutral-400">
-                  ({exp.role})
-                </span>
-              </span>
-            ))}
           </div>
 
           <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
